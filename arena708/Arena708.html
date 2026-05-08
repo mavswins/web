@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Arena 708 - TCG Business Tycoon</title>
+  
+  <script>
+    window.onerror = function(message) {
+      document.getElementById('root').innerHTML = `<div style="padding: 30px; color: #f87171; font-family: sans-serif;"><h2>⚠️ 核心加载失败</h2><p>${message}</p></div>`;
+    };
+  </script>
+
+  <!-- 恢复为您网络环境下测试过最稳定的 jsdelivr 节点，强制同步阻塞加载 -->
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.23.6/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    html, body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; background-color: #09090b; color: #f4f4f5; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .perspective-1000 { perspective: 1000px; }
+    .perspective-2000 { perspective: 2000px; }
+    .transform-style-3d { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+    .backface-hidden { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    
+    .clip-rounded { border-radius: 0.75rem; overflow: hidden; -webkit-mask-image: -webkit-radial-gradient(white, black); }
+    .dynamic-grid { display: grid; gap: 1rem; justify-content: center; transition: all 0.3s ease; }
+    .locked-card { filter: grayscale(100%) brightness(0.4) contrast(1.2); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card-hover-effect { transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease; }
+      .card-hover-effect:hover { transform: translateY(-10px) rotateX(5deg) rotateY(-5deg) scale(1.02); box-shadow: 10px 20px 20px rgba(0,0,0,0.6), 4px 4px 0px 0px #2a2a2a; }
+    }
+
+    @keyframes slideUpAway { 0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; } 100% { transform: translateY(-120vh) scale(0.9) rotate(5deg); opacity: 0; } }
+    .animate-slide-up-away { animation: slideUpAway 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; pointer-events: none; }
+    @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+    .animate-float { animation: float 4s ease-in-out infinite; }
+
+    /* Scanner Laser Effect */
+    @keyframes scan { 0% { top: -10%; } 50% { top: 110%; } 100% { top: -10%; } }
+    .scanner-line { position: absolute; left: 0; width: 100%; height: 3px; background: #10b981; box-shadow: 0 0 15px 3px #10b981; animation: scan 1.5s ease-in-out infinite; z-index: 50; }
+
+    /* Rarity Glows */
+    .glow-gold { box-shadow: 0 0 60px 20px rgba(251, 191, 36, 0.7), inset 0 0 25px rgba(251, 191, 36, 0.5) !important; border: 2px solid #fcd34d !important; }
+    .glow-purple { box-shadow: 0 0 60px 20px rgba(168, 85, 247, 0.7), inset 0 0 25px rgba(168, 85, 247, 0.5) !important; border: 2px solid #c084fc !important; }
+    .glow-blue { box-shadow: 0 0 50px 15px rgba(59, 130, 246, 0.7), inset 0 0 20px rgba(59, 130, 246, 0.5) !important; border: 2px solid #60a5fa !important; }
+    .glow-red { box-shadow: 0 0 50px 15px rgba(239, 68, 68, 0.7), inset 0 0 20px rgba(239, 68, 68, 0.5) !important; border: 2px solid #f87171 !important; }
+    .glow-green { box-shadow: 0 0 60px 20px rgba(16, 185, 129, 0.7), inset 0 0 25px rgba(16, 185, 129, 0.5) !important; border: 2px solid #34d399 !important; }
+    .glow-burst-gold { box-shadow: 0 0 80px 30px rgba(253, 224, 71, 0.9), inset 0 0 40px rgba(255, 255, 255, 0.8) !important; border: 2px solid #fef08a !important; }
+    .glow-base { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8); }
+    .glow-transition { transition: box-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    .holo-foil { background: linear-gradient(125deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.4) 40%, rgba(255,255,255,0) 50%, rgba(255,255,255,0) 100%); background-size: 200% 200%; animation: holo 4s linear infinite; }
+    @keyframes holo { 0% { background-position: 100% 100%; } 100% { background-position: 0% 0%; } }
+    
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
+    .pt-safe-top { padding-top: env(safe-area-inset-top, 0px); }
+  </style>
+</head>
+<body>
+  <div id="root"><div style="padding: 40px; text-align: center; color: #fbbf24; font-weight: bold;">进入 Arena 708 商业宇宙...</div></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- Icons ---
+    const Icon = ({ path, size=24, className="" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>;
+    const Crown = (p) => <Icon {...p} path={<><path d="M2 4h20"/><path d="m2 8 4 10h12l4-10-6 4-4-6-4 6z"/></>} />;
+    const Layers = (p) => <Icon {...p} path={<><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></>} />;
+    const ImageIcon = (p) => <Icon {...p} path={<><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></>} />;
+    const X = (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />;
+    const ArrowUpDown = (p) => <Icon {...p} path={<><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></>} />;
+    const PackageOpen = (p) => <Icon {...p} path={<><path d="M12 22v-9"/><path d="M15.17 2.38a2 2 0 0 0-2.31 0L3.13 7a2 2 0 0 0-1.01 1.76v9.52a2 2 0 0 0 1.01 1.76l9.74 5.6a2 2 0 0 0 1.94 0l9.74-5.6a2 2 0 0 0 1.01-1.76V8.76a2 2 0 0 0-1.01-1.76z"/><path d="M12 13V4"/><path d="m22 8.76-10 5.8-10-5.8"/><path d="m16 11 4-2.3"/><path d="m8 11-4-2.3"/></>} />;
+    const Trash2 = (p) => <Icon {...p} path={<><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></>} />;
+    const ZoomIn = (p) => <Icon {...p} path={<><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></>} />;
+    const ZoomOut = (p) => <Icon {...p} path={<><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="8" x2="14" y1="11" y2="11"/></>} />;
+    const ChevronLeft = (p) => <Icon {...p} path={<><path d="m15 18-6-6 6-6"/></>} />;
+    const ChevronRight = (p) => <Icon {...p} path={<><path d="m9 18 6-6-6-6"/></>} />;
+    const RotateCw = (p) => <Icon {...p} path={<><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></>} />;
+    const Plus = (p) => <Icon {...p} path={<><path d="M5 12h14"/><path d="M12 5v14"/></>} />;
+    const Box = (p) => <Icon {...p} path={<><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></>} />;
+    const ArrowUp = (p) => <Icon {...p} path={<><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></>} />;
+    const Edit2 = (p) => <Icon {...p} path={<><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></>} />;
+    const Wallet = (p) => <Icon {...p} path={<><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></>} />;
+    const Calendar = (p) => <Icon {...p} path={<><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></>} />;
+    const ShoppingBag = (p) => <Icon {...p} path={<><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>} />;
+    const Users = (p) => <Icon {...p} path={<><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>} />;
+    const Disc = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></>} />;
+    const Check = (p) => <Icon {...p} path={<><polyline points="20 6 9 17 4 12"/></>} />;
+    const Handshake = (p) => <Icon {...p} path={<><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a2.12 2.12 0 1 0 3-3L15 9l-3 3"/><path d="m5 14 5-5"/><path d="m9 18 5-5"/></>} />;
+    const Globe = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></>} />;
+    const SettingsIcon = (p) => <Icon {...p} path={<><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></>} />;
+    const CheckSquare = (p) => <Icon {...p} path={<><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></>} />;
+
+    // --- Audio Engine ---
+    let audioCtx = null;
+    const initAudio = () => { if (!audioCtx) { const A = window.AudioContext || window.webkitAudioContext; if(A) audioCtx = new A(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); };
+    const playTone = (freq, duration, type='sine', vol=0.1) => {
+      if(!audioCtx) return; try{const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq; osc.connect(gain); gain.connect(audioCtx.destination);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.start(); osc.stop(audioCtx.currentTime + duration); setTimeout(() => { osc.disconnect(); gain.disconnect(); }, duration * 1000 + 100);}catch(e){}
+    };
+    const playNoise = (duration, vol=0.2) => {
+      if(!audioCtx) return; try{const bufferSize = audioCtx.sampleRate * duration; const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0); for (let i=0; i<bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource(); noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = 1000;
+      const gain = audioCtx.createGain(); gain.gain.setValueAtTime(vol, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); noise.start();
+      setTimeout(() => { noise.disconnect(); filter.disconnect(); gain.disconnect(); }, duration * 1000 + 100);}catch(e){}
+    }
+    const playSound = (type) => {
+      initAudio(); if(!audioCtx) return;
+      try {
+        if (type === 'rip') { playNoise(0.4, 0.4); playTone(80, 0.3, 'sawtooth', 0.2); } 
+        else if (type === 'swipe') { playNoise(0.15, 0.1); playTone(500, 0.1, 'sine', 0.05); } 
+        else if (type === 'flip_advanced') { playTone(900, 0.4, 'sine', 0.15); } 
+        else if (type === 'flip_rare') { playTone(800, 0.3, 'sine', 0.15); setTimeout(() => playTone(1200, 0.6, 'sine', 0.2), 100); } 
+        else if (type === 'flip_limited') { playTone(1000, 0.3, 'sine', 0.15); setTimeout(() => playTone(1400, 0.6, 'triangle', 0.2), 100); } 
+        else if (type === 'flip_epic') { playTone(1200, 0.4, 'square', 0.1); setTimeout(() => playTone(1600, 0.8, 'sine', 0.2), 150); } 
+        else if (type === 'flip_premium') { playTone(523.25, 1.5, 'triangle', 0.15); playTone(659.25, 1.5, 'triangle', 0.15); playTone(783.99, 1.5, 'triangle', 0.15); setTimeout(() => playTone(1046.50, 2.0, 'sine', 0.3), 150); }
+        else if (type === 'flip_burst_gold') { playNoise(0.6, 0.3); playTone(523.25, 2.0, 'square', 0.15); playTone(659.25, 2.0, 'square', 0.15); setTimeout(() => playTone(2093.00, 3.0, 'sine', 0.3), 200); }
+        else if (type === 'kaching') { playTone(1500, 0.1, 'square', 0.1); setTimeout(() => playTone(2000, 0.4, 'square', 0.15), 100); }
+        else if (type === 'buzzer') { playTone(150, 0.5, 'sawtooth', 0.2); }
+      } catch(e) {}
+    };
+
+    // --- Core Systems & Math ---
+    const TIER_MAP = {
+      1: { label: '无人问津', min: 0, max: 19, mult: 0.5, color: 'text-zinc-500', defaultScore: 10 },
+      2: { label: '小有名气', min: 20, max: 39, mult: 1.0, color: 'text-blue-400', defaultScore: 30 },
+      3: { label: '声名大噪', min: 40, max: 69, mult: 2.0, color: 'text-purple-400', defaultScore: 55 },
+      4: { label: '万众瞩目', min: 70, max: 89, mult: 5.0, color: 'text-red-400', defaultScore: 80 },
+      5: { label: '众星捧月', min: 90, max: 100, mult: 10.0, color: 'text-amber-400', defaultScore: 95 }
+    };
+    const getTierInfo = (score) => Object.values(TIER_MAP).find(t => score >= t.min && score <= t.max) || TIER_MAP[1];
+
+    const RARITY_MAP = {
+      'normal': { label: '普通', color: 'text-zinc-400', border: 'border-zinc-700', glow: 'glow-base', baseVal: [5, 20], faceDown: false, rank: 1 },
+      'advanced': { label: '高级', color: 'text-blue-400', border: 'border-blue-500', glow: 'glow-blue', baseVal: [30, 80], faceDown: false, rank: 2 },
+      'rare': { label: '稀有', color: 'text-purple-400', border: 'border-purple-400', glow: 'glow-purple', baseVal: [100, 300], faceDown: true, rank: 3 },
+      'limited': { label: '限量', color: 'text-red-400', border: 'border-red-400', glow: 'glow-red', baseVal: [400, 1000], faceDown: true, rank: 4 },
+      'epic': { label: '史诗', color: 'text-emerald-400', border: 'border-emerald-400', glow: 'glow-green', baseVal: [1200, 3000], faceDown: true, rank: 5 },
+      'premium': { label: '典藏', color: 'text-amber-400', border: 'border-amber-400', glow: 'glow-gold', baseVal: [5000, 15000], faceDown: true, rank: 6 },
+      'burst_gold': { label: '爆金', color: 'text-yellow-300', border: 'border-yellow-300', glow: 'glow-burst-gold', baseVal: [20000, 100000], faceDown: true, rank: 7 }
+    };
+
+    const getNewPackProducts = () => [
+      { id: 'pack', typeId: 'pack', name: '单包', cost: 80, packs: 1, cardsPerPack: 5, guarantee: 'none' },
+      { id: 'value', typeId: 'value', name: 'Value盒', cost: 450, packs: 5, cardsPerPack: 5, guarantee: 'advanced' },
+      { id: 'mega', typeId: 'mega', name: 'Mega盒', cost: 2500, packs: 7, cardsPerPack: 5, guarantee: 'rare' },
+      { id: 'hobby', typeId: 'hobby', name: 'Hobby盒', cost: 8500, packs: 10, cardsPerPack: 5, guarantee: 'epic' }
+    ];
+
+    const DEFAULT_PRODUCTS = {
+      'pack': { id: 'pack', typeId: 'pack', name: '单包', cost: 80, packs: 1, desc: '无保底', guarantees: [], coverUrl: '' },
+      'value': { id: 'value', typeId: 'value', name: 'Value盒', cost: 450, packs: 5, desc: '保底 3 张高级卡', guarantees: ['advanced', 'advanced', 'advanced'], coverUrl: '' },
+      'mega': { id: 'mega', typeId: 'mega', name: 'Mega盒', cost: 2500, packs: 7, desc: '保底 1 张稀有卡', guarantees: ['rare'], coverUrl: '' },
+      'hobby': { id: 'hobby', typeId: 'hobby', name: 'Hobby盒', cost: 8500, packs: 10, desc: '保底 1 张史诗卡', guarantees: ['epic'], coverUrl: '' }
+    };
+
+    const DEFAULT_STORES = {
+      'fanatics': { id: 'fanatics', name: 'Fanatics (官方)', priceMult: 1.0, desc: '保证原封正品，固定原价', coverUrl: '' },
+      'cardsmine': { id: 'cardsmine', name: 'CardsMine (大店)', priceMult: 1.2, desc: '溢价出售，偶尔打折，原封发货', coverUrl: '' },
+      'pinhow': { id: 'pinhow', name: 'PinHowCard (黑店)', priceMult: 0.8, desc: '低于原价，但有 30% 几率被重新塑封(无大奖)', coverUrl: '' }
+    };
+
+    const simulateGrade = (company) => {
+        const roll = Math.random();
+        if (company === 'PSA') {
+            if (roll > 0.85) return { company: 'PSA', score: '10', label: 'GEM MT' };
+            if (roll > 0.35) return { company: 'PSA', score: '9', label: 'MINT' };
+            return { company: 'PSA', score: '8', label: 'NM-MT' };
+        }
+        if (company === 'BGS') {
+            if (roll > 0.98) return { company: 'BGS', score: '10', label: 'BLACK LABEL', color: 'black' };
+            if (roll > 0.90) return { company: 'BGS', score: '10', label: 'PRISTINE', color: 'gold' };
+            if (roll > 0.50) return { company: 'BGS', score: '9.5', label: 'GEM MINT', color: 'gold' };
+            if (roll > 0.15) return { company: 'BGS', score: '9', label: 'MINT', color: 'silver' };
+            return { company: 'BGS', score: '8.5', label: 'NM-MT+', color: 'silver' };
+        }
+        if (company === 'SGC') {
+            if (roll > 0.96) return { company: 'SGC', score: '10 PR', label: 'PRISTINE' };
+            if (roll > 0.70) return { company: 'SGC', score: '10', label: 'GEM' };
+            if (roll > 0.30) return { company: 'SGC', score: '9.5', label: 'MINT+' };
+            return { company: 'SGC', score: '9', label: 'MINT' };
+        }
+    };
+
+    const calculateValue = (rarity, gradeObj, playerScore) => {
+        const info = RARITY_MAP[rarity] || RARITY_MAP['normal'];
+        const pTier = getTierInfo(playerScore);
+        
+        let base = Math.floor(Math.random() * (info.baseVal[1] - info.baseVal[0])) + info.baseVal[0];
+        let multiplier = 1;
+        if (gradeObj) {
+            if(gradeObj.company === 'PSA') {
+                if(gradeObj.score === '10') multiplier = 6; else if(gradeObj.score === '9') multiplier = 2; else multiplier = 1.2;
+            } else if (gradeObj.company === 'BGS') {
+                if(gradeObj.label === 'BLACK LABEL') multiplier = 20; else if(gradeObj.score === '10') multiplier = 8;
+                else if(gradeObj.score === '9.5') multiplier = 3; else multiplier = 1;
+            } else if (gradeObj.company === 'SGC') {
+                if(gradeObj.score === '10 PR') multiplier = 10; else if(gradeObj.score === '10') multiplier = 4;
+                else if(gradeObj.score === '9.5') multiplier = 2; else multiplier = 1;
+            }
+        }
+        return Math.max(1, Math.floor(base * multiplier * pTier.mult));
+    };
+
+    const generateBuyers = (baseVal, missingPool, itemRarity) => {
+        const count = Math.floor(Math.random() * 4) + 2; 
+        const buyers = [];
+        const countries = [
+          { c: '美国大亨', f: '🇺🇸', m: [1.0, 1.8], msgs: ["换算成美元简直是白菜价，爽快点卖我吧！", "哥们不差钱，这卡直接刷卡拿走。"] },
+          { c: '中国藏家', f: '🇨🇳', m: [0.8, 1.2], msgs: ["我看了下最近的大盘走势，这价很公道了。", "卡是好卡，但咱们得按市场行情来，对吧？"] },
+          { c: '日本宅男', f: '🇯🇵', m: [0.9, 1.5], msgs: ["斯巴拉西！这品相太完美了，一定要放进我的展示柜！", "拜托了！请务必割爱，价格我可以加！"] },
+          { c: '英国老绅士', f: '🇬🇧', m: [0.8, 1.3], msgs: ["品味之选。这件藏品非常符合我的期待。", "先生，这是一个非常绅士且合理的报价。"] },
+          { c: '中东土豪', f: '🇦🇪', m: [1.5, 3.0], msgs: ["这点零花钱拿去花，卡直接用私人飞机空运过来。", "只要东西够稀有，价格对我来说只是一串数字。"] }
+        ];
+
+        const myRank = RARITY_MAP[itemRarity]?.rank || 1;
+        const validMissingPool = missingPool ? missingPool.filter(c => (RARITY_MAP[c.rarity]?.rank || 1) <= myRank) : [];
+
+        for(let i=0; i<count; i++) {
+            const country = countries[Math.floor(Math.random() * countries.length)];
+            const mult = country.m[0] + Math.random() * (country.m[1] - country.m[0]);
+            
+            const isTrade = validMissingPool.length > 0 && Math.random() > 0.7; 
+            let tradeCard = null;
+            let offer = Math.max(1, Math.floor(baseVal * mult));
+
+            if (isTrade) {
+                tradeCard = validMissingPool[Math.floor(Math.random() * validMissingPool.length)];
+                if ((RARITY_MAP[tradeCard.rarity]?.rank || 1) === myRank) offer = Math.max(0, Math.floor(offer * (0.05 + Math.random() * 0.15)));
+                else offer = Math.max(0, Math.floor(offer * (0.3 + Math.random() * 0.4)));
+            }
+
+            const msg = country.msgs[Math.floor(Math.random() * country.msgs.length)];
+            buyers.push({ id: Date.now() + i + Math.random(), name: country.c, flag: country.f, offer, tradeCard, msg, haggled: false });
+        }
+        return buyers.sort((a,b) => (b.offer + (b.tradeCard?99999:0)) - (a.offer + (a.tradeCard?99999:0)));
+    };
+
+    // --- DB Setup (IndexedDB) ---
+    const DB_NAME = 'Arena708DB_Tycoon';
+    const STORE_CARDS = 'Cards';
+    const STORE_PACKS = 'Packs';
+    const STORE_INSTANCES = 'Instances';
+    const STORE_STATE = 'GameState';
+    const STORE_PLAYERS = 'Players';
+
+    const initDB = () => {
+      return new Promise((resolve, reject) => {
+        try {
+          const request = indexedDB.open(DB_NAME, 8);
+          request.onerror = (e) => reject(e);
+          request.onsuccess = (e) => resolve(e.target.result);
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_CARDS)) db.createObjectStore(STORE_CARDS, { keyPath: 'id' });
+            if (!db.objectStoreNames.contains(STORE_PACKS)) db.createObjectStore(STORE_PACKS, { keyPath: 'id' });
+            if (!db.objectStoreNames.contains(STORE_INSTANCES)) db.createObjectStore(STORE_INSTANCES, { keyPath: 'instanceId' });
+            if (!db.objectStoreNames.contains(STORE_STATE)) db.createObjectStore(STORE_STATE, { keyPath: 'key' });
+            if (!db.objectStoreNames.contains(STORE_PLAYERS)) db.createObjectStore(STORE_PLAYERS, { keyPath: 'id' });
+          };
+        } catch (error) { reject(error); }
+      });
+    };
+    
+    const dbHelpers = {
+      save: async (store, obj) => { const db = await initDB(); return new Promise(r => { const tx = db.transaction([store], 'readwrite'); tx.objectStore(store).put(obj); tx.oncomplete = r; }); },
+      get: async (store, id) => { const db = await initDB(); return new Promise(r => { const tx = db.transaction([store], 'readonly'); const req = tx.objectStore(store).get(id); req.onsuccess = () => r(req.result); }); },
+      getAll: async (store) => { const db = await initDB(); return new Promise(r => { const tx = db.transaction([store], 'readonly'); const req = tx.objectStore(store).getAll(); req.onsuccess = () => r(req.result); }); },
+      delete: async (store, id) => { const db = await initDB(); return new Promise(r => { const tx = db.transaction([store], 'readwrite'); tx.objectStore(store).delete(id); tx.oncomplete = r; }); },
+    };
+
+    const compressImage = (file, maxWidth = 1000) => {
+      return new Promise((resolve) => {
+        const reader = new FileReader(); reader.readAsDataURL(file);
+        reader.onload = (e) => {
+          const img = new Image(); img.src = e.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+            canvas.width = width; canvas.height = height;
+            const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/webp', 0.8)); 
+          };
+        };
+      });
+    };
+
+    const unlockCardsLocally = async (cardIds) => {
+      const db = await initDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction([STORE_CARDS], 'readwrite');
+        const store = tx.objectStore(STORE_CARDS);
+        cardIds.forEach(id => {
+          const req = store.get(id);
+          req.onsuccess = () => {
+            if(req.result) { const data = req.result; data.unlockedCount = (data.unlockedCount || 0) + 1; store.put(data); }
+          }
+        });
+        tx.oncomplete = resolve;
+      });
+    };
+
+    const lockCardLocally = async (id) => {
+      const db = await initDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction([STORE_CARDS], 'readwrite');
+        const store = tx.objectStore(STORE_CARDS);
+        const req = store.get(id);
+        req.onsuccess = () => { if(req.result) { const data = req.result; data.unlockedCount = 0; store.put(data); } }
+        tx.oncomplete = resolve;
+      });
+    };
+
+    // --- UI Components ---
+    const Button = ({ children, onClick, className = "", variant = "primary", disabled = false }) => {
+      const baseStyle = "relative overflow-hidden font-bold py-2.5 px-4 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 touch-manipulation shadow-lg";
+      const variants = {
+        primary: "bg-gradient-to-r from-amber-600 to-amber-500 text-zinc-950 shadow-amber-500/20 disabled:from-zinc-700 disabled:to-zinc-600 disabled:text-zinc-500",
+        secondary: "bg-zinc-800 text-amber-400 border border-amber-900/50 hover:bg-zinc-700 disabled:text-zinc-500 disabled:border-zinc-700",
+        danger: "bg-red-900/50 text-red-400 border border-red-900 hover:bg-red-900/80",
+        ghost: "bg-transparent text-zinc-300 hover:text-white hover:bg-zinc-800 border border-zinc-700 shadow-none",
+        sell: "bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500",
+        grade: "bg-blue-600 hover:bg-blue-500 text-white border border-blue-500"
+      };
+      return <button onClick={(e)=>{ initAudio(); onClick(e); }} disabled={disabled} className={`${baseStyle} ${variants[variant] || variants.primary} ${className} ${disabled ? 'cursor-not-allowed opacity-70' : 'active:scale-95'}`}>{children}</button>;
+    };
+
+    const SlabWrapper = ({ gradeObj, isBack, children }) => {
+        if (!gradeObj) return <div className="w-full h-full relative clip-rounded border border-zinc-700/50">{children}</div>;
+        let header = null; let slabClass = 'bg-white/10 p-1.5 border-[3px] border-zinc-300 rounded-xl';
+        
+        if (gradeObj.company === 'PSA') {
+            if(!isBack) header = <div className="bg-red-600 text-white flex justify-between px-2 py-0.5 text-[10px] font-bold border-b border-red-800 mb-1 rounded-t-sm"><span className="tracking-widest">PSA</span><span>{gradeObj.score} {gradeObj.label}</span></div>;
+        } else if (gradeObj.company === 'BGS') {
+            let bg = 'bg-zinc-200 text-black'; if(gradeObj.color === 'gold') bg = 'bg-amber-400 text-black'; if(gradeObj.color === 'black') bg = 'bg-zinc-900 text-amber-400 border border-amber-600';
+            if(!isBack) header = <div className={`flex justify-between px-2 py-0.5 text-[10px] font-bold border-b border-zinc-500 mb-1 rounded-t-sm ${bg}`}><span className="tracking-widest">BGS</span><span>{gradeObj.score}</span></div>;
+        } else if (gradeObj.company === 'SGC') {
+            slabClass = 'bg-black p-2 border-[4px] border-zinc-900 rounded-xl';
+            if(!isBack) header = <div className="bg-black text-white flex justify-between px-2 py-0.5 text-[10px] font-bold border-b border-zinc-700 mb-1 rounded-t-sm"><span className="text-zinc-400">SGC</span><span>{gradeObj.score}</span></div>;
+        }
+        if (isBack && gradeObj.company !== 'SGC') header = <div className="bg-zinc-300 flex justify-between px-2 py-0.5 text-[10px] opacity-20 mb-1 rounded-t-sm">&nbsp;</div>;
+        else if (isBack && gradeObj.company === 'SGC') header = <div className="bg-black flex justify-between px-2 py-0.5 text-[10px] border-b border-zinc-800 mb-1 rounded-t-sm">&nbsp;</div>;
+
+        return (
+            <div className={`w-full h-full flex flex-col shadow-2xl backdrop-blur-md overflow-hidden ${slabClass}`}>
+                {header}
+                <div className={`flex-1 relative clip-rounded overflow-hidden ${gradeObj.company==='SGC' ? 'border-2 border-zinc-800' : 'border border-zinc-400/50'}`}>{children}</div>
+            </div>
+        );
+    };
+
+    const InstanceGridCard = ({ item, baseCard, playerMap, onClick, objectFit, isSelected, isSelectionMode, onSelect }) => {
+      if (!item || !baseCard) return null;
+      const rarityInfo = RARITY_MAP[item.rarity] || RARITY_MAP['normal'];
+      const player = playerMap[baseCard.playerId] || { score: 10, name: '未知' };
+      const currentVal = calculateValue(item.rarity, item.gradeObj, player.score);
+      const tierInfo = getTierInfo(player.score);
+      
+      return (
+        <div className={`perspective-1000 w-full h-full relative cursor-pointer card-hover-effect ${isSelected ? 'scale-95 opacity-70' : ''}`} onClick={isSelectionMode ? onSelect : onClick}>
+          <div className={`relative w-full h-full transform-style-3d shadow-2xl transition-all duration-700 bg-zinc-900 ${isSelected ? 'border-4 border-amber-500 rounded-xl' : ''}`}>
+            <SlabWrapper gradeObj={item.gradeObj} isBack={false}>
+               <img src={baseCard.frontUrl} className={`w-full h-full pointer-events-none ${objectFit === 'contain' ? 'object-contain p-2 bg-zinc-950' : 'object-cover'}`} loading="lazy" />
+               <div className="absolute inset-0 holo-foil mix-blend-overlay pointer-events-none opacity-40"></div>
+               {item.rarity !== 'normal' && !item.gradeObj && (
+                  <div className={`absolute top-1 right-1 bg-zinc-900/90 border rounded px-1 py-0.5 shadow-lg ${rarityInfo.border}`}>
+                    <span className={`text-[8px] font-black leading-none ${rarityInfo.color}`}>{rarityInfo.label}</span>
+                  </div>
+               )}
+            </SlabWrapper>
+          </div>
+          <div className={`absolute top-1 left-1 bg-black/80 px-1.5 py-0.5 rounded text-[8px] border z-10 ${tierInfo.color} border-zinc-600`}>{player.name}</div>
+          <div className="absolute -bottom-2 -left-2 bg-zinc-900 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded border border-zinc-700 font-bold z-10 shadow-lg truncate max-w-[80%] flex items-center gap-1">
+             ￥{currentVal}
+          </div>
+          <div className="absolute bottom-1 right-1 bg-black/90 text-white text-xs px-2 py-0.5 rounded border border-zinc-600 font-bold z-10 shadow-lg">x{item.count}</div>
+          
+          {isSelectionMode && (
+             <div className="absolute inset-0 z-20 flex items-center justify-center">
+                {isSelected ? <div className="w-full h-full bg-amber-500/20 rounded-xl flex items-center justify-center"><CheckSquare size={48} className="text-amber-500 drop-shadow-lg"/></div> : <div className="w-6 h-6 border-2 border-white/50 rounded flex items-center justify-center opacity-50 bg-black/30"></div>}
+             </div>
+          )}
+        </div>
+      )
+    };
+
+    const GalleryCard = ({ card, onClick, objectFit, packMap }) => {
+      const isUnlocked = card.unlockedCount > 0;
+      const packName = packMap[card.packId] || "基础系列";
+      const rarityInfo = RARITY_MAP[card.rarity] || RARITY_MAP['normal'];
+
+      return (
+        <div className={`perspective-1000 w-full h-full relative group ${isUnlocked ? 'cursor-pointer card-hover-effect' : 'cursor-not-allowed'}`} onClick={() => isUnlocked && onClick()}>
+          <div className={`relative w-full h-full shadow-2xl clip-rounded transition-all duration-700 bg-zinc-900 border border-zinc-700/50 ${!isUnlocked ? 'locked-card' : ''}`}>
+            <img src={card.frontUrl} className={`w-full h-full pointer-events-none ${objectFit === 'contain' ? 'object-contain p-2 bg-zinc-950' : 'object-cover'}`} loading="lazy" />
+            <div className="absolute inset-0 holo-foil mix-blend-overlay pointer-events-none opacity-40"></div>
+          </div>
+          <div className="absolute top-1 left-1 bg-black/60 px-1.5 py-0.5 rounded text-[8px] text-zinc-300 pointer-events-none truncate max-w-[80%] z-10 border border-zinc-700">{packName}</div>
+          {isUnlocked && card.rarity !== 'normal' && (
+            <div className={`absolute -top-3 -right-3 z-10 bg-zinc-900 border-2 rounded-lg px-2 py-1 shadow-xl flex flex-col items-center transform scale-90 group-hover:scale-100 transition-transform ${rarityInfo.border}`}>
+              <span className={`text-[10px] font-black leading-none ${rarityInfo.color}`}>{rarityInfo.label}</span>
+            </div>
+          )}
+          {!isUnlocked && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-zinc-500 font-bold tracking-widest z-10 pointer-events-none bg-black/40 clip-rounded">
+              <span className="bg-zinc-900/80 px-3 py-1 rounded border border-zinc-700">未解锁</span>
+            </div>
+          )}
+        </div>
+      )
+    };
+
+    const PokedexDetailModal = ({ cards, initialIndex, objectFit, onClose, onDiscard }) => {
+      const unlockedCards = cards.filter(c => c.unlockedCount > 0);
+      const startIdx = unlockedCards.findIndex(c => c.id === cards[initialIndex].id);
+      
+      const [currentIndex, setCurrentIndex] = useState(startIdx !== -1 ? startIdx : 0);
+      const [isFlipped, setIsFlipped] = useState(false);
+      
+      const [touchStart, setTouchStart] = useState(null);
+      const [touchEnd, setTouchEnd] = useState(null);
+
+      const safeIndex = currentIndex >= unlockedCards.length ? Math.max(0, unlockedCards.length - 1) : currentIndex;
+      const card = unlockedCards[safeIndex];
+
+      if(!card) { onClose(); return null; }
+
+      const goNext = (e) => { e?.stopPropagation(); setIsFlipped(false); setCurrentIndex((safeIndex + 1) % unlockedCards.length); };
+      const goPrev = (e) => { e?.stopPropagation(); setIsFlipped(false); setCurrentIndex((safeIndex - 1 + unlockedCards.length) % unlockedCards.length); };
+      const toggleFlip = (e) => { e?.stopPropagation(); setIsFlipped(!isFlipped); };
+
+      const onTouchStart = (e) => { setTouchEnd(null); setTouchStart(e.targetTouches[0].clientX); };
+      const onTouchMove = (e) => setTouchEnd(e.targetTouches[0].clientX);
+      const onTouchEndAction = () => {
+        if (!touchStart || !touchEnd) return;
+        const distance = touchStart - touchEnd;
+        if (distance > 50) goNext();
+        if (distance < -50) goPrev();
+      };
+
+      const rarityInfo = RARITY_MAP[card.rarity] || RARITY_MAP['normal'];
+
+      return (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950/95 backdrop-blur-md perspective-2000 select-none" 
+             onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEndAction}>
+          <div className="absolute top-0 w-full flex justify-between items-center p-4 pt-safe-top z-10">
+            <button onClick={async (e) => {
+                   e.stopPropagation();
+                   await onDiscard(card.id); 
+                   if (unlockedCards.length <= 1) onClose();
+                   else goNext();
+            }} className="bg-zinc-800 hover:bg-red-900/80 text-zinc-400 hover:text-red-400 border border-zinc-700 px-3 py-2 rounded-lg text-xs flex items-center gap-1 transition-colors">
+               <Disc size={14} /> 扔掉(锁定图鉴)
+            </button>
+            <div className="text-zinc-500 font-bold text-sm bg-zinc-900 px-3 py-1 rounded-full border border-zinc-800">{safeIndex + 1} / {unlockedCards.length}</div>
+            <button className="p-2 bg-zinc-800/80 text-white rounded-full hover:bg-zinc-700" onClick={onClose}><X size={24} /></button>
+          </div>
+
+          <div className="flex items-center w-full justify-between px-2 sm:px-8 absolute top-1/2 -translate-y-1/2 z-0 pointer-events-none">
+            <button className="p-3 text-zinc-500 hover:text-white pointer-events-auto active:scale-90 transition-all" onClick={goPrev}><ChevronLeft size={36}/></button>
+            <button className="p-3 text-zinc-500 hover:text-white pointer-events-auto active:scale-90 transition-all" onClick={goNext}><ChevronRight size={36}/></button>
+          </div>
+
+          <div className="w-[85vw] max-w-sm aspect-[2.5/3.5] relative cursor-pointer z-10" onClick={toggleFlip}>
+            <div className="relative w-full h-full transform-style-3d transition-transform duration-700 ease-out shadow-2xl" style={{ transform: `rotateY(${isFlipped ? 180 : 0}deg)` }}>
+              
+              <div className="absolute inset-0 backface-hidden bg-zinc-900 border border-zinc-700 clip-rounded" style={{ transform: 'rotateY(0deg)' }}>
+                 <img src={card.frontUrl} className={`w-full h-full ${objectFit === 'contain' ? 'object-contain p-2 bg-zinc-950' : 'object-cover'}`} />
+                 <div className="absolute inset-0 holo-foil mix-blend-overlay opacity-50 pointer-events-none"></div>
+                 {card.rarity !== 'normal' && (
+                    <div className={`absolute top-2 right-2 bg-zinc-900/90 border rounded px-1.5 py-0.5 flex flex-col items-center shadow-lg ${rarityInfo.border}`}>
+                      <span className={`text-[10px] font-black leading-none ${rarityInfo.color}`}>{rarityInfo.label}</span>
+                    </div>
+                 )}
+              </div>
+              
+              <div className="absolute inset-0 backface-hidden bg-zinc-900 border border-zinc-700 clip-rounded" style={{ transform: 'rotateY(180deg)' }}>
+                 <img src={card.backUrl} className={`w-full h-full ${objectFit === 'contain' ? 'object-contain p-2 bg-zinc-950' : 'object-cover'}`} />
+              </div>
+            </div>
+          </div>
+          
+          <div className="absolute bottom-8 flex flex-col items-center pointer-events-none z-10">
+             <span className="bg-zinc-800/80 backdrop-blur text-amber-400 px-4 py-2 rounded-full text-sm flex items-center gap-2 border border-zinc-700 shadow-lg">
+               <RotateCw size={16} /> 轻点翻面 · 左右滑动切卡
+             </span>
+          </div>
+        </div>
+      );
+    };
+
+    const InstanceDetailModal = ({ cards, aggregatedInstances, baseCardsMap, playerMap, initialIndex, objectFit, onClose, onRefresh, executeBalanceUpdate, storesConfig }) => {
+      const [currentIndex, setCurrentIndex] = useState(initialIndex);
+      const [isFlipped, setIsFlipped] = useState(false);
+      const [isGradingMenu, setIsGradingMenu] = useState(false);
+      const [isGradingAnim, setIsGradingAnim] = useState(false);
+      
+      const [buyerOffers, setBuyerOffers] = useState(null);
+      const [selectedBuyer, setSelectedBuyer] = useState(null);
+      const [baseValue, setBaseValue] = useState(0);
+
+      const [touchStart, setTouchStart] = useState(null);
+      const [touchEnd, setTouchEnd] = useState(null);
+
+      const safeIndex = currentIndex >= aggregatedInstances.length ? Math.max(0, aggregatedInstances.length - 1) : currentIndex;
+      const item = aggregatedInstances[safeIndex];
+      const baseCard = baseCardsMap[item?.cardId];
+      const player = playerMap[baseCard?.playerId] || { score: 10, name: '未知' };
+      
+      useEffect(() => {
+         if(item) { setBaseValue(calculateValue(item.rarity, item.gradeObj, player.score)); setBuyerOffers(null); setSelectedBuyer(null); }
+      }, [item?.key]);
+
+      if(!item || !baseCard) { onClose(); return null; }
+
+      const goNext = (e) => { e?.stopPropagation(); if(isGradingAnim) return; setIsFlipped(false); setCurrentIndex((safeIndex + 1) % aggregatedInstances.length); };
+      const goPrev = (e) => { e?.stopPropagation(); if(isGradingAnim) return; setIsFlipped(false); setCurrentIndex((safeIndex - 1 + aggregatedInstances.length) % aggregatedInstances.length); };
+      const toggleFlip = (e) => { e?.stopPropagation(); if(isGradingAnim) return; setIsFlipped(!isFlipped); };
+
+      const onTouchStart = (e) => { setTouchEnd(null); setTouchStart(e.targetTouches[0].clientX); };
+      const onTouchMove = (e) => setTouchEnd(e.targetTouches[0].clientX);
+      const onTouchEndAction = () => {
+        if (isGradingAnim || !touchStart || !touchEnd) return;
+        const distance = touchStart - touchEnd;
+        if (distance > 50) goNext(); if (distance < -50) goPrev();
+      };
+
+      const handleGrade = async (company) => {
+          setIsGradingMenu(false); setIsGradingAnim(true);
+          executeBalanceUpdate(-200);
+          playSound('kaching');
+          
+          setTimeout(async () => {
+              const gradeResult = simulateGrade(company);
+              const targetInstanceId = item.instanceIds[0]; 
+              const oldInstance = await dbHelpers.get(STORE_INSTANCES, targetInstanceId);
+              
+              if(oldInstance) {
+                  const updatedInst = {...oldInstance, gradeObj: gradeResult};
+                  await dbHelpers.save(STORE_INSTANCES, updatedInst);
+                  playSound('flip_premium');
+                  if(onRefresh) onRefresh(); 
+              }
+              setIsGradingAnim(false);
+          }, 2500);
+      };
+
+      const handleGetOffers = () => {
+         const missingPool = cards.filter(c => c.unlockedCount === 0);
+         setBuyerOffers(generateBuyers(baseValue, missingPool, item.rarity));
+      };
+
+      const handleHaggle = () => {
+          if (Math.random() > 0.4) {
+              playSound('kaching');
+              const boost = 1.1 + Math.random() * 0.4;
+              const newOffer = Math.floor(selectedBuyer.offer * boost);
+              alert(`谈判成功！买家同意加价至 ￥${newOffer}`);
+              const updated = {...selectedBuyer, offer: newOffer, haggled: true, msg: "好吧好吧，真是服了你了，就按你说的价格成交！"};
+              setSelectedBuyer(updated);
+              setBuyerOffers(prev => prev.map(b => b.id === selectedBuyer.id ? updated : b));
+          } else {
+              playSound('rip');
+              alert(`买家觉得你太贪心，留下一句“你疯了吧”后拉黑离开了！`);
+              setBuyerOffers(prev => prev.filter(b => b.id !== selectedBuyer.id));
+              setSelectedBuyer(null);
+          }
+      };
+
+      const executeSell = async (offerObj) => {
+          executeBalanceUpdate(offerObj.offer);
+          playSound('kaching');
+          await dbHelpers.delete(STORE_INSTANCES, item.instanceIds[0]);
+
+          let tradeCardId = null;
+          if (offerObj && offerObj.tradeCard) {
+             const newInst = { instanceId: 'inst_' + Math.random().toString(36).substr(2, 9), cardId: offerObj.tradeCard.id, rarity: offerObj.tradeCard.rarity, gradeObj: null, acquiredAt: Date.now(), acquiredPrice: 0 };
+             await dbHelpers.save(STORE_INSTANCES, newInst);
+             await unlockCardsLocally([offerObj.tradeCard.id]);
+             tradeCardId = offerObj.tradeCard.id;
+             alert(`交易完成！获得 ￥${offerObj.offer} 以及卡片 [${RARITY_MAP[offerObj.tradeCard.rarity]?.label || '未知'}]`);
+          } else {
+             alert(`交易成功！获得 ￥${offerObj.offer}`);
+          }
+
+          setBuyerOffers(null); setSelectedBuyer(null);
+          if (onRefresh) onRefresh();
+          
+          if (aggregatedInstances.length <= 1) { onClose(); }
+      };
+
+      const handleStoreSell = async (storeId) => {
+          const storeInfo = storesConfig[storeId];
+          const sellMultiplier = storeId === 'cardsmine' ? 0.6 : 0.4;
+          const offer = Math.floor(baseValue * sellMultiplier);
+          
+          if (window.confirm(`确认以 ￥${offer} 卖给 ${storeInfo.name} 吗？\n(注：卡店回收价远低于市场价)`)) {
+              let couponMsg = "";
+              let finalOffer = offer;
+              if (Math.random() < 0.15) { 
+                  const bonus = Math.floor(offer * 0.2) + 50;
+                  finalOffer += bonus;
+                  couponMsg = `\n🎉 触发幸运掉落：获得店长赠送的额外红包 ￥${bonus}！`;
+              }
+              
+              await executeSell({offer: finalOffer, tradeCard: null});
+              alert(`回收成功！总共获得 ￥${finalOffer}${couponMsg}`);
+          }
+      };
+
+      const rarityInfo = RARITY_MAP[item.rarity] || RARITY_MAP['normal'];
+      const tierInfo = getTierInfo(player.score);
+      const plPercent = item.avgAcquiredPrice > 0 ? ((baseValue - item.avgAcquiredPrice) / item.avgAcquiredPrice * 100) : 0;
+
+      return (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950/95 backdrop-blur-md perspective-2000 select-none" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEndAction}>
+          <div className="absolute top-0 w-full flex justify-between items-center p-4 pt-safe-top z-10">
+            <div className="text-zinc-500 font-bold text-sm bg-zinc-900 px-3 py-1 rounded-full border border-zinc-800">{safeIndex + 1} / {aggregatedInstances.length} (共 {item.count} 张)</div>
+            <button className="p-2 bg-zinc-800/80 text-white rounded-full hover:bg-zinc-700" onClick={onClose}><X size={24} /></button>
+          </div>
+
+          {!isGradingAnim && !buyerOffers && <div className="flex items-center w-full justify-between px-2 sm:px-8 absolute top-1/2 -translate-y-1/2 z-0 pointer-events-none">
+            <button className="p-3 text-zinc-500 hover:text-white pointer-events-auto active:scale-90" onClick={goPrev}><ChevronLeft size={36}/></button>
+            <button className="p-3 text-zinc-500 hover:text-white pointer-events-auto active:scale-90" onClick={goNext}><ChevronRight size={36}/></button>
+          </div>}
+
+          {!selectedBuyer && !isGradingMenu && (
+            <div className={`w-[75vw] max-w-[300px] aspect-[2.5/3.5] relative cursor-pointer z-10 transition-transform duration-500 ${isGradingAnim || buyerOffers ? 'scale-75 -translate-y-16' : 'scale-100'}`} onClick={toggleFlip}>
+              <div className="relative w-full h-full transform-style-3d transition-transform duration-700 ease-out" style={{ transform: `rotateY(${isFlipped ? 180 : 0}deg)` }}>
+                
+                <div className="absolute inset-0 backface-hidden bg-zinc-900" style={{ transform: 'rotateY(0deg)' }}>
+                   <SlabWrapper gradeObj={item.gradeObj} isBack={false}>
+                      <img src={baseCard.frontUrl} className={`w-full h-full ${objectFit === 'contain' ? 'object-contain p-2 bg-zinc-950' : 'object-cover'}`} />
+                      <div className="absolute inset-0 holo-foil mix-blend-overlay opacity-50 pointer-events-none"></div>
+                      {!item.gradeObj && item.rarity !== 'normal' && (
+                          <div className={`absolute top-2 right-2 bg-zinc-900/90 border rounded px-1.5 py-0.5 shadow-lg ${rarityInfo.border}`}>
+                            <span className={`text-xs font-black leading-none ${rarityInfo.color}`}>{rarityInfo.label}</span>
+                          </div>
+                      )}
+                   </SlabWrapper>
+                   {isGradingAnim && <div className="scanner-line"></div>}
+                </div>
+                
+                <div className="absolute inset-0 backface-hidden bg-zinc-900" style={{ transform: 'rotateY(180deg)' }}>
+                   <SlabWrapper gradeObj={item.gradeObj} isBack={true}>
+                      <img src={baseCard.backUrl} className={`w-full h-full ${objectFit === 'contain' ? 'object-contain p-2 bg-zinc-950' : 'object-cover'}`} />
+                   </SlabWrapper>
+                </div>
+                
+              </div>
+            </div>
+          )}
+          
+          <div className="absolute bottom-6 flex flex-col items-center z-10 w-full px-4 gap-3">
+             {!isGradingAnim && !buyerOffers && (
+                  <>
+                  <div className="bg-zinc-900 p-3 rounded-xl border border-zinc-700 w-full max-w-[300px] flex justify-between items-center shadow-lg">
+                    <div className="flex flex-col">
+                       <span className="text-[10px] text-zinc-500">当前市价 (受人物行情影响)</span>
+                       <span className="text-xl font-black text-white">￥{baseValue}</span>
+                    </div>
+                    <div className="flex flex-col items-end">
+                       <span className={`text-xs font-bold ${tierInfo.color}`}>{player.name} [{tierInfo.label}]</span>
+                       <span className={`text-[10px] font-bold flex items-center gap-1 ${plPercent >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                          入手￥{item.avgAcquiredPrice.toFixed(0)} ({plPercent >= 0 ? '+' : ''}{plPercent.toFixed(1)}%)
+                       </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2 w-full max-w-[300px]">
+                    {!item.gradeObj && <Button variant="grade" className="w-full text-sm py-3" onClick={(e)=>{e.stopPropagation(); setIsGradingMenu(true);}}>送去权威评级 (￥200)</Button>}
+                    
+                    <Button variant="secondary" className="w-full text-xs py-3 bg-indigo-900/40 text-indigo-400 border-indigo-800 hover:bg-indigo-900" onClick={(e)=>{e.stopPropagation(); handleGetOffers();}}>
+                        <Globe size={14}/> 发布至全球交易市场 (eBay)
+                    </Button>
+                    
+                    <div className="flex gap-2 w-full mt-2">
+                      <Button variant="danger" className="flex-1 text-[10px] py-2 bg-zinc-800 border-zinc-700 hover:text-white" onClick={(e)=>{e.stopPropagation(); handleStoreSell('cardsmine');}}>
+                         卖给 CardsMine<br/>(￥{Math.floor(baseValue * 0.6)})
+                      </Button>
+                      <Button variant="danger" className="flex-1 text-[10px] py-2 bg-zinc-800 border-zinc-700 hover:text-white" onClick={(e)=>{e.stopPropagation(); handleStoreSell('pinhow');}}>
+                         卖给 PinHow<br/>(￥{Math.floor(baseValue * 0.4)})
+                      </Button>
+                    </div>
+                  </div>
+                  </>
+             )}
+          </div>
+
+          {/* Buyers List View */}
+          {buyerOffers && !selectedBuyer && (
+             <div className="absolute inset-0 z-50 bg-black/95 flex flex-col items-center pt-16 p-6 backdrop-blur-md touch-none">
+                 <h3 className="text-2xl font-black text-white mb-2 tracking-widest">eBay 全球买家竞价</h3>
+                 <p className="text-zinc-400 mb-4 text-sm">市场基准价估值: <span className="text-white font-bold">￥{baseValue}</span></p>
+                 <div className="flex-1 w-full max-w-[320px] overflow-y-auto hide-scrollbar flex flex-col gap-3 pb-4">
+                    {buyerOffers.map((b, i) => (
+                       <div key={b.id} onClick={() => setSelectedBuyer(b)} className="bg-zinc-900 border border-zinc-700 hover:border-amber-500 rounded-xl p-3 flex flex-col shadow-lg cursor-pointer transition-colors relative">
+                          <div className="flex justify-between items-center w-full mb-2">
+                             <div className="flex items-center gap-2">
+                               <span className="text-2xl">{b.flag}</span>
+                               <span className="text-zinc-300 text-sm font-bold truncate">{b.name}</span>
+                             </div>
+                             <span className="font-black text-lg text-emerald-400">￥{b.offer}</span>
+                          </div>
+                          <div className="bg-zinc-950/50 rounded p-2 border border-zinc-800 relative mt-1">
+                             <div className="absolute -top-1.5 left-4 w-3 h-3 bg-zinc-950 border-t border-l border-zinc-800 transform rotate-45"></div>
+                             <p className="text-[10px] text-zinc-400 relative z-10 italic">"{b.msg}"</p>
+                          </div>
+                          {b.tradeCard && <span className="text-[10px] text-purple-400 mt-2 font-bold self-end bg-purple-900/30 px-2 py-0.5 rounded border border-purple-800">💎 包含换卡提议</span>}
+                          <span className="text-[10px] text-amber-500 font-bold self-end mt-2 animate-pulse">点击查看报价详情 &gt;</span>
+                       </div>
+                    ))}
+                 </div>
+                 <Button variant="ghost" className="w-full max-w-[320px] mt-2 py-3 border-zinc-700 bg-zinc-900" onClick={(e) => { e.stopPropagation(); setBuyerOffers(null); }}>取消上架并返回</Button>
+             </div>
+          )}
+
+          {/* Individual Negotiation View */}
+          {selectedBuyer && (
+             <div className="absolute inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-6 backdrop-blur-xl touch-none">
+                 <div className="bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-[320px] p-6 shadow-2xl flex flex-col items-center relative overflow-hidden">
+                     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-amber-500"></div>
+                     <span className="text-4xl mb-2">{selectedBuyer.flag}</span>
+                     <h3 className="text-lg font-bold text-white mb-2">{selectedBuyer.name}</h3>
+                     <p className="text-xs text-zinc-400 italic mb-6 bg-zinc-950 p-2 rounded border border-zinc-800 w-full text-center">"{selectedBuyer.msg}"</p>
+                     
+                     <div className="flex flex-col items-center gap-4 w-full mb-8">
+                         <div className="bg-zinc-950 border border-emerald-900/50 w-full rounded-xl p-4 flex flex-col items-center">
+                             <span className="text-xs text-zinc-500 mb-1">出价金</span>
+                             <span className="text-3xl font-black text-emerald-400">￥{selectedBuyer.offer}</span>
+                         </div>
+                         
+                         {selectedBuyer.tradeCard && (
+                             <div className="bg-zinc-950 border border-purple-900/50 w-full rounded-xl p-4 flex flex-col items-center">
+                                 <span className="text-[10px] text-purple-400/80 mb-2 font-bold tracking-widest">✨ 附加未收集卡片交换</span>
+                                 <img src={selectedBuyer.tradeCard.frontUrl} className="w-16 h-24 object-cover rounded border border-zinc-700 shadow-lg" />
+                             </div>
+                         )}
+                     </div>
+
+                     <div className="flex flex-col gap-3 w-full">
+                         <Button variant="sell" className="w-full py-3" onClick={() => executeSell(selectedBuyer)}>同意成交</Button>
+                         <Button variant="grade" disabled={selectedBuyer.haggled} className="w-full py-3 text-xs" onClick={handleHaggle}>
+                            <Handshake size={14}/> {selectedBuyer.haggled ? '已还过价了' : '尝试讨价还价 (有几率激怒买家)'}
+                         </Button>
+                         <Button variant="ghost" className="w-full py-3 text-xs bg-zinc-950" onClick={() => setSelectedBuyer(null)}>再考虑一下</Button>
+                     </div>
+                 </div>
+             </div>
+          )}
+
+          {/* Grading Overlay */}
+          {isGradingMenu && (
+             <div className="absolute inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-6 backdrop-blur-md touch-none">
+                 <h3 className="text-2xl font-black text-white mb-2 tracking-widest">选择评级机构</h3>
+                 <p className="text-amber-400 mb-8 font-bold border border-amber-900/50 bg-amber-900/20 px-3 py-1 rounded-full">本次评级费用: ￥200</p>
+                 <div className="flex flex-col gap-4 w-full max-w-[280px]">
+                     <button onClick={()=>handleGrade('PSA')} className="bg-gradient-to-r from-red-700 to-red-600 text-white font-bold py-4 rounded-xl shadow-lg border border-red-500 hover:scale-105 transition-transform">
+                        <span className="block text-xl tracking-wider">PSA</span><span className="text-[10px] font-normal opacity-80">市场绝对主流，极高流通性</span>
+                     </button>
+                     <button onClick={()=>handleGrade('BGS')} className="bg-gradient-to-r from-zinc-300 to-zinc-100 text-zinc-900 font-bold py-4 rounded-xl shadow-lg border border-white hover:scale-105 transition-transform">
+                        <span className="block text-xl tracking-wider">BGS</span><span className="text-[10px] font-normal opacity-80">挑战严苛的终极黑标 (Black Label)</span>
+                     </button>
+                     <button onClick={()=>handleGrade('SGC')} className="bg-gradient-to-r from-zinc-900 to-black text-white font-bold py-4 rounded-xl shadow-lg border-2 border-zinc-700 hover:scale-105 transition-transform">
+                        <span className="block text-xl tracking-wider">SGC</span><span className="text-[10px] font-normal opacity-80">经典复古的 Tuxedo 黑西装边框</span>
+                     </button>
+                     <button onClick={()=>setIsGradingMenu(false)} className="mt-4 text-zinc-500 font-bold py-3 hover:text-white">取消</button>
+                 </div>
+             </div>
+          )}
+        </div>
+      );
+    };
+
+    // --- Main App ---
+    function App() {
+      // Data States
+      const [cards, setCards] = useState([]);
+      const [packs, setPacks] = useState([]); 
+      const [instances, setInstances] = useState([]);
+      const [players, setPlayers] = useState([]);
+      const [inventory, setInventory] = useState([]); 
+      
+      // Game Engine State
+      const [gameState, setGameState] = useState({
+          date: new Date('2026-01-01').getTime(),
+          balance: 5000,
+          rates: { normal: 50, advanced: 30, rare: 12, limited: 4.5, epic: 2, premium: 1, burst_gold: 0.5 },
+          globalTrend: 1.0,
+          news: [],
+          stores: DEFAULT_STORES,
+          products: DEFAULT_PRODUCTS
+      });
+      
+      // UI States
+      const [viewState, setViewState] = useState('store'); 
+      const [storeTab, setStoreTab] = useState('products'); 
+      const [cardWidth, setCardWidth] = useState(130);
+      const [objectFit, setObjectFit] = useState('cover');
+      const [activeStore, setActiveStore] = useState('fanatics');
+      
+      // Upload Staging
+      const [selectedTargetPack, setSelectedTargetPack] = useState('default');
+      const [stagedPairs, setStagedPairs] = useState([]);
+      const [isProcessing, setIsProcessing] = useState(false);
+      const [uploadProgress, setUploadProgress] = useState(0);
+      
+      // Workshop Modals
+      const [customizingPackId, setCustomizingPackId] = useState(null);
+      const [editProductsPackId, setEditProductsPackId] = useState(null);
+      const [tempProducts, setTempProducts] = useState([]);
+      const [editPackId, setEditPackId] = useState(null);
+      const [editPackName, setEditPackName] = useState('');
+      const [newPackCoverFile, setNewPackCoverFile] = useState(null);
+      const [newPlayerName, setNewPlayerName] = useState('');
+      const [newPlayerTier, setNewPlayerTier] = useState(1);
+      
+      // Detail Views
+      const [selectedInstanceIndex, setSelectedInstanceIndex] = useState(null);
+      const [selectedCardIndex, setSelectedCardIndex] = useState(null);
+      
+      // Batch Sell State
+      const [isBatchSelling, setIsBatchSelling] = useState(false);
+      const [batchSelectedInstances, setBatchSelectedInstances] = useState([]);
+
+      // Pack Opening System
+      const [selectedPackIdToOpen, setSelectedPackIdToOpen] = useState(null);
+      const [packPhase, setPackPhase] = useState('closed');
+      const [packCards, setPackCards] = useState([]);
+      const [flippedStates, setFlippedStates] = useState([false, false, false, false, false]); 
+      const [topCardIndex, setTopCardIndex] = useState(0);
+      const [animatingCardIndex, setAnimatingCardIndex] = useState(-1);
+      const [touchStartY, setTouchStartY] = useState(0);
+      const [sessionPL, setSessionPL] = useState({ cost: 0, value: 0 }); 
+
+      // Initialize
+      const loadData = async () => {
+        try {
+           const c = await dbHelpers.getAll(STORE_CARDS); setCards(c.sort((a,b)=>b.createdAt-a.createdAt));
+           const i = await dbHelpers.getAll(STORE_INSTANCES); setInstances(i.sort((a,b)=>b.acquiredAt-a.acquiredAt));
+           const pl = await dbHelpers.getAll(STORE_PLAYERS); setPlayers(pl);
+           
+           let p = await dbHelpers.getAll(STORE_PACKS);
+           if (p.length === 0) { 
+               const dPack = { id: 'default', name: '基础系列', coverUrl: '', products: getNewPackProducts(), createdAt: 0 }; 
+               await dbHelpers.save(STORE_PACKS, dPack); p = [dPack]; 
+           } else {
+               p = p.map(pack => {
+                   if (!pack.products) {
+                       const updated = {...pack, products: getNewPackProducts()};
+                       dbHelpers.save(STORE_PACKS, updated);
+                       return updated;
+                   }
+                   return pack;
+               });
+           }
+           setPacks(p.sort((a,b)=>a.createdAt-b.createdAt));
+           
+           const state = await dbHelpers.get(STORE_STATE, 'main');
+           if (state) {
+               setGameState({
+                   ...state.data,
+                   rates: state.data.rates || { normal: 50, advanced: 30, rare: 12, limited: 4.5, epic: 2, premium: 1, burst_gold: 0.5 },
+                   stores: state.data.stores || DEFAULT_STORES,
+                   products: state.data.products || DEFAULT_PRODUCTS
+               });
+           } else {
+               await dbHelpers.save(STORE_STATE, { key: 'main', data: gameState });
+           }
+           
+           const inv = localStorage.getItem('arena708_inventory2');
+           if (inv) setInventory(JSON.parse(inv));
+        } catch(e) { console.warn(e); }
+      };
+
+      useEffect(() => { loadData(); }, []);
+
+      const saveGameState = async (newState) => { setGameState(newState); await dbHelpers.save(STORE_STATE, { key: 'main', data: newState }); };
+      
+      const updateBalance = (delta) => { 
+          setGameState(prev => {
+             const newBal = prev.balance + delta;
+             const newState = {...prev, balance: newBal};
+             dbHelpers.save(STORE_STATE, { key: 'main', data: newState });
+             return newState;
+          });
+      };
+
+      const advanceTime = async (days) => {
+         const newDate = new Date(gameState.date);
+         newDate.setDate(newDate.getDate() + days);
+         
+         let newTrend = gameState.globalTrend;
+         const roll = Math.random();
+         if (roll > 0.8) newTrend += (Math.random() * 0.1); 
+         else if (roll < 0.2) newTrend -= (Math.random() * 0.1); 
+         newTrend = Math.max(0.5, Math.min(2.0, newTrend)); 
+
+         let newsList = [...gameState.news];
+         let newPlayers = [...players];
+         
+         const playerUpdates = [];
+         for (let p of newPlayers) {
+             let change = Math.floor(Math.random() * 11) - 5; 
+             let oldTierInfo = getTierInfo(p.score);
+             p.score = Math.max(0, Math.min(100, p.score + change));
+             let newTierInfo = getTierInfo(p.score);
+             
+             playerUpdates.push(dbHelpers.save(STORE_PLAYERS, p));
+             
+             if (oldTierInfo.label !== newTierInfo.label) {
+                 newsList.unshift({ d: newDate.getTime(), msg: `⭐ 【大事件】${p.name} 的评级变为 [${newTierInfo.label}]！` });
+             } else if (change > 4) {
+                 newsList.unshift({ d: newDate.getTime(), msg: `📈 ${p.name} 热度飙升，卡价上涨。` });
+             } else if (change < -4) {
+                 newsList.unshift({ d: newDate.getTime(), msg: `📉 ${p.name} 遭遇冷落，卡价缩水。` });
+             }
+         }
+         await Promise.all(playerUpdates);
+         setPlayers(newPlayers);
+
+         if (roll > 0.9) newsList.unshift({ d: newDate.getTime(), msg: '📈 TCG 大盘整体上扬！' });
+         if (newsList.length > 8) newsList = newsList.slice(0, 8);
+
+         saveGameState({ ...gameState, date: newDate.getTime(), globalTrend: newTrend, news: newsList });
+      };
+
+      // Data Maps
+      const playerMap = players.reduce((acc, p) => ({...acc, [p.id]: p}), {});
+      const baseCardsMap = cards.reduce((acc, c) => ({...acc, [c.id]: c}), {});
+      const packMap = packs.reduce((acc, p) => ({...acc, [p.id]: p.name}), {});
+
+      const aggregatedInstances = [];
+      const map = {};
+      instances.forEach(inst => {
+          const gradeStr = inst.gradeObj ? `${inst.gradeObj.company}_${inst.gradeObj.score}` : 'raw';
+          const key = `${inst.cardId}_${gradeStr}_${inst.rarity}`;
+          if(!map[key]) {
+              map[key] = { key, cardId: inst.cardId, rarity: inst.rarity, gradeObj: inst.gradeObj, count: 0, instanceIds: [], avgAcquiredPrice: 0 };
+              aggregatedInstances.push(map[key]);
+          }
+          map[key].count++;
+          map[key].instanceIds.push(inst.instanceId);
+          map[key].avgAcquiredPrice += (inst.acquiredPrice || 0);
+      });
+      aggregatedInstances.forEach(ag => { ag.avgAcquiredPrice = ag.avgAcquiredPrice / ag.count; });
+
+      const currentDateObj = new Date(gameState.date);
+      const dateStr = `${currentDateObj.getFullYear()}年${currentDateObj.getMonth()+1}月${currentDateObj.getDate()}日`;
+
+      // Handlers
+      const handleHardDeleteCard = async (cardId) => {
+         if(window.confirm("警告：这将彻底从数据库删除该卡片！如果您已拥有该卡的实体卡砖，它们也会一并消失。确定继续吗？")) {
+             await dbHelpers.delete(STORE_CARDS, cardId);
+             const instsToDelete = instances.filter(i => i.cardId === cardId);
+             for (let i of instsToDelete) await dbHelpers.delete(STORE_INSTANCES, i.instanceId);
+             loadData();
+         }
+      };
+
+      const handleAddPlayer = async () => {
+         if(!newPlayerName.trim()) return;
+         const newPlayer = { id: 'ply_' + Date.now(), name: newPlayerName, score: TIER_MAP[newPlayerTier].defaultScore };
+         await dbHelpers.save(STORE_PLAYERS, newPlayer);
+         setPlayers([...players, newPlayer]);
+         setNewPlayerName(''); 
+      };
+
+      const handleDeletePlayer = async (id) => {
+         if(window.confirm("确定删除该角色？已绑定此角色的卡片将失去加成。")) {
+            await dbHelpers.delete(STORE_PLAYERS, id);
+            setPlayers(players.filter(p => p.id !== id));
+         }
+      };
+
+      const handleUpdateConfigImage = async (type, id, file) => {
+          if(!file) return; setIsProcessing(true);
+          try {
+            const base64 = await compressImage(file, 800);
+            const newState = {...gameState};
+            if(type === 'store') newState.stores[id].coverUrl = base64;
+            if(type === 'product') newState.products[id].coverUrl = base64;
+            saveGameState(newState);
+          } catch(e) {} finally { setIsProcessing(false); }
+      };
+
+      const handleUpdatePackCover = async (packId, type, file) => {
+          if(!file) return; setIsProcessing(true);
+          try {
+            const base64 = await compressImage(file, 800);
+            const targetPack = packs.find(p => p.id === packId);
+            const updated = {...targetPack};
+            if(type === 'main') { updated.coverUrl = base64; } 
+            else { if(!updated.boxCovers) updated.boxCovers = {}; updated.boxCovers[type] = base64; }
+            await dbHelpers.save(STORE_PACKS, updated); loadData();
+          } catch(e) { alert('上传失败'); } finally { setIsProcessing(false); }
+      };
+
+      const handleSavePackConfig = async (packId) => {
+        if (!editPackName.trim()) return; setIsProcessing(true);
+        try {
+          let packToUpdate = packId === 'new' ? { id: 'pack_' + Date.now(), products: getNewPackProducts(), createdAt: Date.now() } : { ...packs.find(p=>p.id===packId) };
+          packToUpdate.name = editPackName;
+          if (newPackCoverFile) packToUpdate.coverUrl = await compressImage(newPackCoverFile, 800);
+          await dbHelpers.save(STORE_PACKS, packToUpdate);
+          loadData(); setEditPackId(null); setEditPackName(''); setNewPackCoverFile(null);
+        } catch (e) { alert("保存失败"); } finally { setIsProcessing(false); }
+      };
+
+      const handleSaveProductsConfig = async (packId) => {
+          setIsProcessing(true);
+          try {
+              const targetPack = packs.find(p => p.id === packId);
+              const updated = { ...targetPack, products: tempProducts };
+              await dbHelpers.save(STORE_PACKS, updated);
+              loadData(); setEditProductsPackId(null);
+          } catch(e) { alert("保存商品配置失败"); } finally { setIsProcessing(false); }
+      };
+
+      const handleDeletePackConfig = async (packId) => {
+         if (packId === 'default') return;
+         if (window.confirm("确定删除此系列？其包含的图鉴将移至基础系列。")) {
+            await dbHelpers.delete(STORE_PACKS, packId);
+            const cardsToUpdate = cards.filter(c => c.packId === packId);
+            for(let c of cardsToUpdate) { c.packId = 'default'; await dbHelpers.save(STORE_CARDS, c); }
+            loadData();
+         }
+      };
+
+      const handleBuyProduct = (packId, productType) => {
+         const selectedPackDef = packs.find(p => p.id === packId) || packs[0];
+         const product = (selectedPackDef.products || getNewPackProducts()).find(p => p.id === productType);
+         const storeInfo = gameState.stores[activeStore];
+         
+         const d = new Date(gameState.date); const isHoliday = d.getMonth() === 11;
+         let finalPrice = product.cost * storeInfo.priceMult;
+         if (isHoliday && activeStore === 'cardsmine') finalPrice *= 0.8; 
+         if (gameState.balance < finalPrice) { alert(`余额不足 ￥${finalPrice.toFixed(0)}`); return; }
+         playSound('kaching'); updateBalance(-finalPrice);
+
+         const newItems = [];
+         for(let i=0; i<product.packs; i++) {
+             newItems.push({
+                 id: `inv_${Date.now()}_${i}`, packId: packId, sourceStore: activeStore,
+                 costBasis: finalPrice / product.packs, 
+                 guarantees: (i === 0 && product.guarantee !== 'none') ? [product.guarantee] : [],
+                 resealed: storeInfo.id === 'pinhow' && Math.random() < storeInfo.cheatRate,
+                 originProduct: product.id,
+                 cardsPerPack: Math.max(1, product.cardsPerPack || 5)
+             });
+         }
+         newItems.sort(() => 0.5 - Math.random()); 
+         const updatedInv = [...inventory, ...newItems];
+         setInventory(updatedInv); localStorage.setItem('arena708_inventory2', JSON.stringify(updatedInv));
+      };
+
+      const handleMassFilesSelect = (e) => {
+        const files = Array.from(e.target.files); if(files.length === 0) return;
+        if(players.length === 0) { alert("请先在左侧【角色库管理】中添加至少一名角色！"); e.target.value = null; return; }
+        
+        const newPairs = [];
+        for(let i=0; i<files.length; i+=2) {
+           newPairs.push({ id: Date.now() + i, frontFile: files[i], backFile: files[i+1] || null, frontPreview: URL.createObjectURL(files[i]), backPreview: files[i+1] ? URL.createObjectURL(files[i+1]) : null, rarity: 'normal', playerId: players[0].id });
+        }
+        setStagedPairs(prev => [...prev, ...newPairs]); e.target.value = null;
+      };
+
+      const handleAddEmptySlot = () => {
+        if(players.length === 0) { alert("请先在左侧【角色库管理】中添加角色！"); return; }
+        setStagedPairs(prev => [...prev, {
+             id: Date.now(), frontFile: null, backFile: null, frontPreview: null, backPreview: null, rarity: 'normal', playerId: players[0].id
+        }]);
+      }
+
+      const handleChangeSlot = (pairId, slotType, file) => {
+          if (!file) return;
+          const preview = URL.createObjectURL(file);
+          setStagedPairs(prev => prev.map(p => {
+              if (p.id === pairId) {
+                  return slotType === 'front' ? { ...p, frontFile: file, frontPreview: preview } : { ...p, backFile: file, backPreview: preview };
+              }
+              return p;
+          }));
+      };
+
+      const updatePairField = (id, field, value) => setStagedPairs(prev => prev.map(p => p.id === id ? { ...p, [field]: value } : p));
+      const swapPairPositions = (id) => setStagedPairs(prev => prev.map(p => p.id === id ? { ...p, frontFile: p.backFile, backFile: p.frontFile, frontPreview: p.backPreview, backPreview: p.frontPreview } : p));
+      
+      const removePair = (id) => {
+         setStagedPairs(prev => {
+             const pair = prev.find(p => p.id === id);
+             if(pair) {
+                 if(pair.frontPreview) URL.revokeObjectURL(pair.frontPreview);
+                 if(pair.backPreview) URL.revokeObjectURL(pair.backPreview);
+             }
+             return prev.filter(p => p.id !== id);
+         });
+      };
+      
+      const clearStaging = () => {
+         stagedPairs.forEach(pair => {
+             if(pair.frontPreview) URL.revokeObjectURL(pair.frontPreview);
+             if(pair.backPreview) URL.revokeObjectURL(pair.backPreview);
+         });
+         setStagedPairs([]);
+      }
+
+      const handleBulkUpload = async () => {
+        const validPairs = stagedPairs.filter(p => p.frontFile && p.backFile); if (validPairs.length === 0) return;
+        setIsProcessing(true); setUploadProgress(0);
+        try {
+          for (let i = 0; i < validPairs.length; i++) {
+            const newCard = { 
+              id: Date.now().toString() + i, 
+              frontUrl: await compressImage(validPairs[i].frontFile), backUrl: await compressImage(validPairs[i].backFile), 
+              rarity: validPairs[i].rarity, packId: selectedTargetPack, playerId: validPairs[i].playerId,
+              createdAt: Date.now() + i, unlockedCount: 0 
+            };
+            await dbHelpers.save(STORE_CARDS, newCard);
+            setUploadProgress(Math.round(((i + 1) / validPairs.length) * 100));
+          }
+          clearStaging(); loadData(); alert("图鉴录入成功！");
+        } catch (error) { alert("保存失败！可能超出了本地存储限制。"); } finally { setIsProcessing(false); setTimeout(() => setUploadProgress(0), 1000); }
+      };
+
+      const triggerOpenPack = (invItem) => {
+         initAudio();
+         const eligibleCards = cards.filter(c => c.packId === invItem.packId);
+         if (eligibleCards.length === 0) { alert("此系列尚未在工作台配置任何图鉴！"); return; }
+
+         const newInv = inventory.filter(i => i.id !== invItem.id);
+         setInventory(newInv); localStorage.setItem('arena708_inventory2', JSON.stringify(newInv));
+
+         let pack = [];
+         let limitsReached = { premium: 0, burst_gold: 0 };
+         
+         const safeRates = gameState.rates || { normal: 50, advanced: 30, rare: 12, limited: 4.5, epic: 2, premium: 1, burst_gold: 0.5 };
+         const guarantees = invItem.resealed ? [] : (invItem.guarantees || []);
+         
+         for(let gRarity of guarantees) {
+             let pool = eligibleCards.filter(c => c.rarity === gRarity);
+             if(pool.length === 0) pool = eligibleCards;
+             pack.push({...pool[Math.floor(Math.random() * pool.length)], isHit: true});
+         }
+
+         const totalWeight = Object.values(safeRates).reduce((a,b)=>a+b,0);
+         const targetCardCount = Math.max(1, invItem.cardsPerPack || 5);
+
+         while(pack.length < targetCardCount) {
+             let roll = Math.random() * totalWeight;
+             let target = 'normal'; let cum = 0;
+             if(roll < (cum += safeRates.burst_gold)) target = 'burst_gold';
+             else if(roll < (cum += safeRates.premium)) target = 'premium';
+             else if(roll < (cum += safeRates.epic)) target = 'epic';
+             else if(roll < (cum += safeRates.limited)) target = 'limited';
+             else if(roll < (cum += safeRates.rare)) target = 'rare';
+             else if(roll < (cum += safeRates.advanced)) target = 'advanced';
+
+             if (invItem.resealed && ['rare','limited','epic','premium','burst_gold'].includes(target)) target = 'normal';
+             if (target === 'premium') { if(limitsReached.premium >= 1) target = 'advanced'; else limitsReached.premium++; }
+             if (target === 'burst_gold') { if(limitsReached.burst_gold >= 1) target = 'rare'; else limitsReached.burst_gold++; }
+
+             let pool = eligibleCards.filter(c => c.rarity === target);
+             if (pool.length === 0) pool = eligibleCards;
+             pack.push({...pool[Math.floor(Math.random() * pool.length)]});
+         }
+
+         pack.sort(() => 0.5 - Math.random());
+         if (pack[0].rarity !== 'normal') {
+             const nIdx = pack.findIndex(c => c.rarity === 'normal');
+             if(nIdx !== -1) { const t = pack[0]; pack[0] = pack[nIdx]; pack[nIdx] = t; }
+         }
+
+         pack = pack.map((c, i) => ({...c, packKey: `p_${Date.now()}_${i}`}));
+
+         setPackCards(pack); setSelectedPackIdToOpen(invItem.packId);
+         setSessionPL({ cost: invItem.costBasis, value: 0 });
+         
+         const initialFlipped = Array(pack.length).fill(false);
+         setFlippedStates(initialFlipped); 
+         setViewState('packOpening'); setPackPhase('closed'); setTopCardIndex(0); setAnimatingCardIndex(-1);
+      };
+
+      const handleSwipeUpCard = (idx) => {
+        if (idx !== topCardIndex || animatingCardIndex !== -1) return; 
+        playSound('swipe'); setAnimatingCardIndex(idx);
+        
+        const card = packCards[idx];
+        const pScore = players.find(p=>p.id===card.playerId)?.score || 10;
+        const cVal = calculateValue(card.rarity, null, pScore);
+        setSessionPL(prev => ({...prev, value: prev.value + cVal}));
+
+        setTimeout(async () => {
+          setAnimatingCardIndex(-1); setTopCardIndex(prev => prev + 1);
+          if (idx === packCards.length - 1) { // End of pack
+            const newInsts = packCards.map(c => ({ 
+               instanceId: 'inst_' + Math.random().toString(36).substr(2, 9), 
+               cardId: c.id, rarity: c.rarity, gradeObj: null, acquiredAt: Date.now(),
+               acquiredPrice: sessionPL.cost / packCards.length 
+            }));
+            for (let ins of newInsts) await dbHelpers.save(STORE_INSTANCES, ins);
+            await unlockCardsLocally(packCards.map(c => c.id));
+            loadData(); setTimeout(() => setViewState('packSummary'), 400);
+          }
+        }, 450); 
+      };
+
+      const handleStackInteraction = (idx, distance) => {
+         if (idx !== topCardIndex || animatingCardIndex !== -1) return;
+         const rInfo = RARITY_MAP[packCards[idx].rarity] || RARITY_MAP['normal'];
+         const isFlipped = flippedStates[idx];
+         const showBack = rInfo.faceDown && !isFlipped;
+
+         if (showBack && Math.abs(distance) < 20) {
+            playSound('flip_' + packCards[idx].rarity);
+            const newFlips = [...flippedStates]; newFlips[idx] = true; setFlippedStates(newFlips);
+         } else if (!showBack && distance > 40) handleSwipeUpCard(idx);
+      };
+
+      const handleStackTouchStart = (e) => setTouchStartY(e.touches[0].clientY);
+      const handleStackTouchEnd = (e, idx) => handleStackInteraction(idx, touchStartY - e.changedTouches[0].clientY);
+      const handleStackMouseDown = (e) => setTouchStartY(e.clientY);
+      const handleStackMouseUp = (e, idx) => handleStackInteraction(idx, touchStartY - e.clientY);
+
+      const handleExportDataWrapper = async () => {
+        const c = await dbHelpers.getAll(STORE_CARDS); const p = await dbHelpers.getAll(STORE_PACKS); const i = await dbHelpers.getAll(STORE_INSTANCES); const pl = await dbHelpers.getAll(STORE_PLAYERS);
+        const blob = new Blob([JSON.stringify({ cards: c, packs: p, instances: i, balance: gameState.balance, inventory: inventory, players: pl, gameState: gameState })], {type: "application/json"});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "Arena708_Backup.json"; a.click();
+      };
+      
+      const handleImportDataWrapper = (e) => {
+        const file = e.target.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+           try {
+             const data = JSON.parse(evt.target.result);
+             if(data.cards && data.packs) {
+               setIsProcessing(true);
+               for(let c of data.cards) await dbHelpers.save(STORE_CARDS, c);
+               for(let p of data.packs) await dbHelpers.save(STORE_PACKS, p);
+               if(data.instances) for(let i of data.instances) await dbHelpers.save(STORE_INSTANCES, i);
+               if(data.players) for(let pl of data.players) await dbHelpers.save(STORE_PLAYERS, pl);
+               if(data.gameState) saveGameState(data.gameState);
+               else if(data.balance !== undefined) saveGameState({...gameState, balance: data.balance});
+               
+               if(data.inventory) { setInventory(data.inventory); localStorage.setItem('arena708_inventory2', JSON.stringify(data.inventory)); }
+               alert("导入成功！"); loadData();
+             }
+           } catch(err) { alert("文件格式错误"); } finally { setIsProcessing(false); }
+        };
+        reader.readAsText(file);
+      };
+
+      const toggleBatchSelect = (key) => {
+          setBatchSelectedInstances(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
+      };
+
+      const handleConfirmBatchSell = async (storeId) => {
+          const storeInfo = gameState.stores[storeId];
+          const sellMultiplier = storeId === 'cardsmine' ? 0.6 : 0.4;
+          
+          let totalValue = 0;
+          let instancesToDelete = [];
+          
+          batchSelectedInstances.forEach(key => {
+              const ag = aggregatedInstances.find(a => a.key === key);
+              if(ag) {
+                  const pScore = playerMap[baseCardsMap[ag.cardId]?.playerId]?.score || 10;
+                  const val = calculateValue(ag.rarity, ag.gradeObj, pScore, 1.0);
+                  totalValue += (val * ag.count);
+                  instancesToDelete.push(...ag.instanceIds);
+              }
+          });
+
+          const offer = Math.floor(totalValue * sellMultiplier);
+          
+          if(window.confirm(`确定将选中的 ${instancesToDelete.length} 张卡打包卖给 ${storeInfo.name} 吗？\n总共可获得: ￥${offer}`)) {
+              updateBalance(offer);
+              playSound('kaching');
+              for(let id of instancesToDelete) {
+                  await dbHelpers.delete(STORE_INSTANCES, id);
+              }
+              setIsBatchSelling(false);
+              setBatchSelectedInstances([]);
+              loadData();
+              alert(`批量出售成功！获得 ￥${offer}`);
+          }
+      };
+
+      return (
+        <div className="min-h-screen pb-safe flex flex-col">
+          {/* Header & Global Status */}
+          <header className="sticky top-0 w-full z-40 bg-zinc-950/95 backdrop-blur-xl border-b border-zinc-800/80 pt-safe-top shadow-md shrink-0">
+            <div className="max-w-7xl mx-auto px-4 py-2">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center">
+                    <Crown className="text-zinc-950" size={14} />
+                  </div>
+                  <h1 className="text-base sm:text-lg font-black tracking-wider text-white">ARENA 708</h1>
+                </div>
+                
+                <div className="flex items-center gap-2 sm:gap-3">
+                   <div className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 text-zinc-300 px-2 py-1 rounded shadow-inner text-xs">
+                     <Calendar size={12} /> {dateStr}
+                     <button onClick={()=>advanceTime(1)} className="ml-1 hover:text-amber-400 font-bold">&gt;</button>
+                     <button onClick={()=>advanceTime(7)} className="ml-1 hover:text-amber-400 font-bold">&gt;&gt;</button>
+                   </div>
+                   <div className="flex items-center gap-1.5 bg-emerald-900/20 border border-emerald-900/50 text-emerald-400 px-2 py-1 rounded font-bold text-sm">
+                     <Wallet size={14} /> ￥{gameState.balance.toFixed(0)}
+                   </div>
+                   <div className="relative group z-50">
+                     <button className="flex items-center gap-1 text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-3 py-1.5 rounded border border-zinc-700 transition-colors">
+                        <SettingsIcon size={14}/>
+                     </button>
+                     <div className="absolute right-0 top-10 w-40 bg-zinc-900 border border-zinc-700 rounded-lg shadow-2xl p-2 hidden group-hover:flex flex-col gap-1">
+                       <button onClick={handleExportDataWrapper} className="w-full text-left px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-800 rounded">导出备份 (.json)</button>
+                       <label className="w-full block text-left px-3 py-2 text-xs text-amber-400 hover:bg-zinc-800 rounded cursor-pointer">
+                          导入恢复 <input type="file" accept=".json" className="hidden" onChange={handleImportDataWrapper} />
+                       </label>
+                     </div>
+                   </div>
+                </div>
+              </div>
+              
+              <nav className="flex flex-wrap justify-center gap-1 sm:gap-2 bg-zinc-900/50 p-1 rounded-lg border border-zinc-800/50 max-w-2xl mx-auto">
+                 <button onClick={()=>{initAudio(); setViewState('store')}} className={`flex-1 min-w-[60px] py-1.5 text-xs font-bold rounded transition-colors ${viewState==='store' ? 'bg-zinc-800 text-amber-400 shadow' : 'text-zinc-500 hover:text-zinc-300'}`}>盲盒商店</button>
+                 <button onClick={()=>{initAudio(); setViewState('collection'); setIsBatchSelling(false); setBatchSelectedInstances([]);}} className={`flex-1 min-w-[60px] py-1.5 text-xs font-bold rounded transition-colors ${viewState==='collection' ? 'bg-zinc-800 text-amber-400 shadow' : 'text-zinc-500 hover:text-zinc-300'}`}>我的卡砖</button>
+                 <button onClick={()=>{initAudio(); setViewState('gallery')}} className={`flex-1 min-w-[60px] py-1.5 text-xs font-bold rounded transition-colors ${viewState==='gallery' ? 'bg-zinc-800 text-amber-400 shadow' : 'text-zinc-500 hover:text-zinc-300'}`}>图鉴大厅</button>
+                 <button onClick={()=>{initAudio(); setViewState('workshop')}} className={`flex-1 min-w-[60px] py-1.5 text-xs font-bold rounded transition-colors ${viewState==='workshop' ? 'bg-zinc-800 text-amber-400 shadow' : 'text-zinc-500 hover:text-zinc-300'}`}>工作台</button>
+              </nav>
+            </div>
+            
+            <div className="w-full bg-zinc-900 border-t border-zinc-800 py-1 px-4 overflow-hidden flex items-center">
+               <span className="text-[10px] font-bold text-amber-500 mr-2 shrink-0">NEWS</span>
+               <div className="text-[10px] text-zinc-400 truncate flex-1">
+                 {gameState.news.length > 0 ? gameState.news[0].msg : '欢迎来到 Arena 708 商业宇宙。市场行情平稳。'}
+               </div>
+               <span className="text-[10px] text-zinc-500 ml-2">大盘指数: {gameState.globalTrend.toFixed(2)}x</span>
+            </div>
+          </header>
+
+          <div className="flex-1 overflow-y-auto">
+
+          {/* ================= STORE ================= */}
+          {viewState === 'store' && (() => {
+             const storeInfo = gameState.stores[activeStore] || gameState.stores['fanatics'];
+             const selectedPackDef = packs.find(p => p.id === selectedTargetPack) || packs[0];
+             
+             return (
+             <main className="p-4 pb-24 max-w-7xl mx-auto flex flex-col items-center">
+               
+               <div className="flex gap-2 w-full max-w-md mb-6 mt-4">
+                  {Object.values(gameState.stores).map(s => (
+                     <button key={s.id} onClick={()=>{setActiveStore(s.id);}} className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg transition-colors border ${activeStore === s.id ? 'bg-zinc-800 border-amber-500/50 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}`}>
+                        {s.name}
+                     </button>
+                  ))}
+               </div>
+
+               <div className="w-full max-w-5xl mb-6 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden relative shadow-2xl flex flex-col items-center justify-center min-h-[140px]">
+                  {storeInfo.coverUrl ? <img src={storeInfo.coverUrl} className="absolute inset-0 w-full h-full object-cover opacity-40 blur-[2px]" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 to-black"></div>}
+                  <div className="relative z-10 p-6 flex flex-col items-center">
+                    <h3 className="text-2xl font-black text-amber-400 mb-2 tracking-widest drop-shadow-md">{storeInfo.name}</h3>
+                    <p className="text-sm text-zinc-200 drop-shadow-md bg-black/50 px-3 py-1 rounded-full">{storeInfo.desc}</p>
+                    {currentDateObj.getMonth() === 11 && activeStore === 'cardsmine' && <p className="text-xs text-emerald-400 font-bold mt-3 animate-pulse bg-emerald-900/30 px-3 py-1 rounded-full border border-emerald-500/50">🎄 圣诞促销季！全场 8 折！</p>}
+                  </div>
+               </div>
+
+               {/* TAB: PRODUCTS */}
+               {packs.length === 0 ? <p className="text-zinc-500">尚无卡包发售</p> : (
+                 <div className="w-full max-w-5xl">
+                    <h3 className="text-white font-bold mb-4 border-b border-zinc-800 pb-2">选择购买系列</h3>
+                    <select value={selectedTargetPack} onChange={(e) => setSelectedTargetPack(e.target.value)} className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-3 text-sm text-white outline-none mb-8 font-bold">
+                       {packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                       {(selectedPackDef?.products || getNewPackProducts()).map(prod => {
+                          let cost = prod.cost * storeInfo.priceMult;
+                          if (currentDateObj.getMonth() === 11 && activeStore === 'cardsmine') cost *= 0.8;
+                          cost = Math.floor(cost);
+                          const finalCover = selectedPackDef?.boxCovers?.[prod.typeId] || gameState.products?.[prod.typeId]?.coverUrl;
+
+                          return (
+                            <div key={prod.id} className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex flex-col items-center hover:border-amber-500/30 transition-colors relative overflow-hidden group">
+                               <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/50 pointer-events-none"></div>
+                               <div className="h-24 flex items-center justify-center mb-2 z-10 w-full relative">
+                                  {finalCover ? (
+                                    <img src={finalCover} className="max-h-full max-w-full object-contain drop-shadow-2xl hover:scale-110 transition-transform" />
+                                  ) : (
+                                    <div className="w-16 h-20 bg-gradient-to-br from-zinc-700 to-zinc-900 border-2 border-zinc-600 rounded flex flex-col items-center justify-center shadow-lg group-hover:scale-110 transition-transform relative overflow-hidden">
+                                       <div className="absolute inset-0 holo-foil opacity-30 pointer-events-none"></div>
+                                       <span className="text-[10px] font-black text-amber-400 text-center px-1 leading-tight z-10 drop-shadow-md">{selectedPackDef?.name.substring(0,6)}</span>
+                                       <span className="text-[8px] font-bold text-zinc-300 mt-1 z-10">{prod.typeId.toUpperCase()}</span>
+                                    </div>
+                                  )}
+                               </div>
+                               <h4 className="font-bold text-white text-lg z-10">{prod.name}</h4>
+                               <p className="text-xs text-zinc-400 z-10 mb-1">内含 {prod.packs} 包 ({prod.cardsPerPack || 5}张/包)</p>
+                               <p className="text-[10px] text-amber-500 z-10 mb-4 h-6 text-center">保底: {RARITY_MAP[prod.guarantee]?.label || '无'}</p>
+                               <Button onClick={() => handleBuyProduct(selectedTargetPack, prod.id)} className="w-full z-10 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 text-xs">
+                                  购买 ￥{cost}
+                               </Button>
+                            </div>
+                          )
+                       })}
+                    </div>
+                 </div>
+               )}
+
+               {/* My Inventory Overlay */}
+               <div className="w-full max-w-5xl mt-12 bg-zinc-900/50 border border-zinc-800 rounded-xl p-4 mb-10">
+                  <h3 className="text-white font-bold mb-4 flex items-center gap-2"><ShoppingBag size={18}/> 我的未开封包</h3>
+                  {inventory.length === 0 ? <p className="text-xs text-zinc-500">库存为空</p> : (
+                    <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                       {inventory.map(inv => {
+                          const pDef = packs.find(p => p.id === inv.packId);
+                          const prodDef = (pDef?.products || getNewPackProducts()).find(pr => pr.id === inv.originProduct);
+                          if(!pDef) return null;
+                          
+                          const finalInvCover = pDef.boxCovers?.['pack'] || gameState.products?.['pack']?.coverUrl;
+
+                          return (
+                            <div key={inv.id} onClick={()=>triggerOpenPack(inv)} className="w-[120px] bg-zinc-950 border border-zinc-700 rounded-lg p-3 flex flex-col items-center cursor-pointer hover:border-amber-500 shrink-0">
+                               <div className="h-14 w-full flex items-center justify-center mb-2">
+                                  {finalInvCover ? (
+                                     <img src={finalInvCover} className="max-h-full max-w-full object-contain drop-shadow-lg" />
+                                  ) : (
+                                     <div className="w-10 h-14 bg-gradient-to-br from-zinc-700 to-zinc-900 border border-zinc-600 rounded flex flex-col items-center justify-center shadow-lg relative overflow-hidden">
+                                        <div className="absolute inset-0 holo-foil opacity-30 pointer-events-none"></div>
+                                        <span className="text-[6px] font-black text-amber-400 text-center px-1 z-10 truncate w-full">{pDef.name}</span>
+                                     </div>
+                                  )}
+                               </div>
+                               <span className="text-[10px] font-bold text-white truncate w-full text-center">{pDef.name}</span>
+                               <span className="text-[8px] text-zinc-400 mb-1">{prodDef ? (prodDef.packs === 1 ? '单包' : prodDef.name.replace('盒','')+'的包') : '单包'}</span>
+                               {inv.resealed && <span className="text-[8px] text-red-500 border border-red-900 bg-red-900/20 px-1 rounded mt-1">来源不明</span>}
+                               <span className="text-[10px] text-zinc-500 mt-2">点击开启 ({inv.cardsPerPack || 5}张)</span>
+                            </div>
+                          )
+                       })}
+                    </div>
+                  )}
+               </div>
+             </main>
+          )})()}
+
+          {/* ================= PACK OPENING ================= */}
+          {viewState === 'packOpening' && (() => {
+             const packDef = packs.find(p => p.id === selectedPackIdToOpen);
+             const finalRipCover = packDef?.boxCovers?.['pack'] || gameState.products?.['pack']?.coverUrl;
+             return (
+            <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden touch-none bg-zinc-950">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-900/10 via-zinc-950 to-zinc-950"></div>
+              
+              <div className="absolute top-safe left-4 top-4 z-20 flex flex-col gap-1">
+                 <div className="bg-red-900/50 border border-red-900 text-red-400 px-3 py-1 rounded text-xs font-bold shadow-lg">成本: -￥{sessionPL.cost.toFixed(0)}</div>
+                 <div className="bg-emerald-900/50 border border-emerald-900 text-emerald-400 px-3 py-1 rounded text-xs font-bold shadow-lg">累计市值: +￥{sessionPL.value.toFixed(0)}</div>
+                 <div className={`px-3 py-1 rounded text-xs font-black shadow-lg ${sessionPL.value - sessionPL.cost >= 0 ? 'bg-emerald-500 text-black' : 'bg-zinc-800 text-zinc-500'}`}>
+                    {sessionPL.value - sessionPL.cost >= 0 ? '血赚！' : '亏损中...'}
+                 </div>
+              </div>
+
+              <div className="relative z-10 w-full h-full flex flex-col items-center justify-center">
+                {packPhase === 'closed' ? (
+                  <div className="cursor-pointer animate-float perspective-1000" onClick={() => { playSound('rip'); setPackPhase('stack'); }}>
+                    <div className="w-56 aspect-[2/3] bg-gradient-to-br from-zinc-800 via-zinc-900 to-black rounded-xl shadow-[0_0_50px_rgba(251,191,36,0.15)] flex flex-col items-center justify-center relative overflow-hidden card-hover-effect">
+                      <div className="absolute inset-0 holo-foil opacity-30 pointer-events-none z-20"></div>
+                      {finalRipCover ? <img src={finalRipCover} className="w-full h-full object-cover z-10" /> : <><Crown className="text-amber-500 w-12 h-12 mb-4 z-10" /><h2 className="text-xl font-black text-amber-400 tracking-widest text-center px-4 leading-tight z-10">{packDef?.name}</h2><p className="text-zinc-500 text-[10px] mt-4 tracking-widest border-t border-zinc-700 pt-2 w-3/4 text-center z-10">PREMIUM PACK</p></>}
+                    </div>
+                    <p className="text-amber-500/80 text-center mt-8 animate-pulse text-sm font-bold tracking-widest">点击撕开盲盒</p>
+                  </div>
+                ) : (
+                  <div className="relative w-full h-full flex items-center justify-center perspective-2000">
+                    <div className="relative w-[65vw] max-w-[280px] aspect-[2.5/3.5]">
+                      {packCards.map((card, idx) => {
+                        if (idx < topCardIndex && idx !== animatingCardIndex) return null; 
+                        const isTop = idx === topCardIndex; const isAnimating = idx === animatingCardIndex;
+                        const rInfo = RARITY_MAP[card.rarity] || RARITY_MAP['normal'];
+                        const isFlipped = flippedStates[idx];
+                        const showBack = rInfo.faceDown && !isFlipped;
+                        
+                        const offset = Math.max(0, idx - topCardIndex);
+                        let translateY = offset * 10; let scale = Math.max(1 - (offset * 0.05), 0.85); let opacity = 1;
+                        if (isAnimating) { translateY = -window.innerHeight; scale = 0.9; opacity = 0; }
+                        
+                        let glowClass = 'shadow-2xl';
+                        if (isTop && !isAnimating && !showBack && rInfo.faceDown) glowClass = rInfo.glow;
+
+                        return (
+                          <div key={card.packKey} className={`absolute inset-0 cursor-grab active:cursor-grabbing clip-rounded glow-transition ${glowClass}`} style={{ transform: `translateY(${translateY}px) scale(${scale})`, opacity: opacity, zIndex: 100 - idx, transition: 'transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.45s, box-shadow 0.6s' }} onTouchStart={isTop ? handleStackTouchStart : undefined} onTouchEnd={(e) => isTop ? handleStackTouchEnd(e, idx) : undefined} onMouseDown={isTop ? handleStackMouseDown : undefined} onMouseUp={(e) => isTop ? handleStackMouseUp(e, idx) : undefined}>
+                            <div className="relative w-full h-full transform-style-3d transition-transform duration-700 ease-out" style={{ transform: `rotateY(${showBack ? 180 : 0}deg)` }}>
+                              <div className="absolute inset-0 backface-hidden bg-zinc-900 border border-zinc-700 clip-rounded" style={{ transform: 'rotateY(0deg)' }}>
+                                 <img src={card.frontUrl} className={`w-full h-full ${objectFit === 'contain' ? 'object-contain p-2 bg-zinc-950' : 'object-cover'} pointer-events-none`} />
+                                 <div className="absolute inset-0 holo-foil mix-blend-overlay opacity-50 pointer-events-none"></div>
+                                 {card.rarity !== 'normal' && <div className={`absolute top-2 right-2 bg-zinc-900/90 border rounded px-1.5 py-0.5 flex flex-col items-center shadow-lg ${rInfo.border}`}><span className={`text-[10px] font-black leading-none ${rInfo.color}`}>{rInfo.label}</span></div>}
+                              </div>
+                              <div className="absolute inset-0 backface-hidden bg-zinc-900 border border-zinc-700 clip-rounded flex flex-col items-center justify-center bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]" style={{ transform: 'rotateY(180deg)' }}>
+                                 <img src={card.backUrl} className={`w-full h-full ${objectFit === 'contain' ? 'object-contain p-2 bg-zinc-950' : 'object-cover'} pointer-events-none opacity-90`} />
+                                 <div className="absolute inset-0 bg-black/30 pointer-events-none"></div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="absolute bottom-12 text-center w-full pointer-events-none px-4">
+                      {packCards[topCardIndex] && RARITY_MAP[packCards[topCardIndex].rarity]?.faceDown && !flippedStates[topCardIndex] ? (
+                         <p className="text-amber-400 bg-zinc-900/90 backdrop-blur px-5 py-2.5 rounded-full inline-block border border-zinc-800 text-xs sm:text-sm font-bold shadow-2xl animate-pulse">✨ 出现高稀有度卡片！轻点翻转查看</p>
+                      ) : (
+                         <p className="text-zinc-300 bg-zinc-900/90 backdrop-blur px-5 py-2.5 rounded-full inline-block border border-zinc-800 text-xs sm:text-sm font-bold shadow-2xl">👆 <ArrowUp size={16} className="inline mb-1" /> 向上滑动移开卡片</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )})()}
+
+          {viewState === 'packSummary' && (
+            <div className="fixed inset-0 bg-zinc-950 z-50 flex flex-col items-center p-4 overflow-y-auto pt-safe-top">
+              <div className="max-w-4xl w-full pt-8 flex flex-col items-center">
+                <h2 className="text-2xl sm:text-3xl font-black text-amber-400 mb-6 tracking-widest">抽卡结算</h2>
+                <div className="flex gap-4 mb-6">
+                   <span className="text-red-400 font-bold bg-red-900/30 px-3 py-1 rounded">成本: -￥{sessionPL.cost.toFixed(0)}</span>
+                   <span className="text-emerald-400 font-bold bg-emerald-900/30 px-3 py-1 rounded">市值: +￥{sessionPL.value.toFixed(0)}</span>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-10 w-full px-2">
+                  {packCards.map((card, idx) => {
+                     const rInfo = RARITY_MAP[card.rarity] || RARITY_MAP['normal'];
+                     let borderGlow = 'border-zinc-700';
+                     if (card.rarity === 'burst_gold') borderGlow = 'border-yellow-300 shadow-[0_0_20px_rgba(253,224,71,0.6)]';
+                     else if (card.rarity === 'premium') borderGlow = 'border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.5)]';
+                     else if (card.rarity === 'epic') borderGlow = 'border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.5)]';
+                     else if (card.rarity === 'limited') borderGlow = 'border-red-400 shadow-[0_0_15px_rgba(239,68,68,0.5)]';
+                     else if (card.rarity === 'rare') borderGlow = 'border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.5)]';
+                     else if (card.rarity === 'advanced') borderGlow = 'border-blue-400 shadow-[0_0_15px_rgba(59,130,246,0.5)]';
+                     return (
+                      <div key={idx} className="aspect-[2.5/3.5] animate-float w-full" style={{ animationDelay: `${idx * 150}ms` }}>
+                        <div className={`relative w-full h-full clip-rounded bg-zinc-900 border-2 ${borderGlow}`}>
+                          <img src={card.frontUrl} className={`w-full h-full ${objectFit === 'contain' ? 'object-contain p-1 bg-zinc-950' : 'object-cover'}`} />
+                          {card.rarity !== 'normal' && <div className={`absolute -top-2 -right-2 bg-zinc-900 border rounded text-[10px] px-1.5 py-0.5 font-bold z-10 ${rInfo.border} ${rInfo.color}`}>{rInfo.label}</div>}
+                        </div>
+                      </div>
+                     );
+                  })}
+                </div>
+                <div className="flex flex-wrap justify-center gap-3 w-full">
+                   <Button onClick={() => setViewState('store')} variant="secondary" className="px-6 py-3 text-sm">返回卡店</Button>
+                   {inventory.length > 0 && (
+                      <Button onClick={() => {
+                          const nextPack = inventory.find(inv => inv.packId === selectedPackIdToOpen) || inventory[0];
+                          triggerOpenPack(nextPack);
+                      }} className="px-6 py-3 text-sm bg-emerald-600 hover:bg-emerald-500 border border-emerald-500 text-white">继续开包 (剩余 {inventory.length} 包)</Button>
+                   )}
+                   <Button onClick={() => setViewState('collection')} className="px-6 py-3 text-sm">前往我的卡砖</Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= COLLECTION ================= */}
+          {viewState === 'collection' && (
+            <main className="p-4 pb-24 max-w-7xl mx-auto">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-6">
+                <div>
+                  <h2 className="text-xl font-bold text-white mb-1">我的卡砖实体库</h2>
+                  <p className="text-xs text-zinc-400">大盘趋势: <span className={gameState.globalTrend >= 1 ? 'text-emerald-400' : 'text-red-400'}>{gameState.globalTrend.toFixed(2)}x</span></p>
+                </div>
+                <div className="flex gap-2">
+                  <ZoomOut size={16} className="text-zinc-500" />
+                  <input type="range" min="100" max="250" value={cardWidth} onChange={(e) => setCardWidth(Number(e.target.value))} className="w-24 h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-amber-500"/>
+                  <ZoomIn size={16} className="text-zinc-500" />
+                </div>
+              </div>
+              
+              <div className="flex flex-wrap gap-3 mb-6 bg-zinc-900/50 p-3 rounded-xl border border-zinc-800">
+                 <Button onClick={()=>setIsBatchSelling(!isBatchSelling)} className={`text-xs px-4 py-2 ${isBatchSelling ? 'bg-amber-500 text-black' : 'bg-zinc-800 text-zinc-300'}`}>
+                    {isBatchSelling ? '取消批量出售' : '开启批量出售'}
+                 </Button>
+                 {isBatchSelling && (
+                    <div className="text-xs text-emerald-400 flex items-center h-full ml-2 animate-pulse">
+                       点击选中下方卡片以批量折现
+                    </div>
+                 )}
+              </div>
+
+              {aggregatedInstances.length === 0 ? (
+                <div className="text-center py-20 border-2 border-dashed border-zinc-800 rounded-2xl bg-zinc-900/30 text-zinc-500"><Wallet size={48} className="mx-auto mb-4 opacity-50" /><p className="text-sm">尚未拥有实体卡片，快去买盲盒抽卡吧！</p></div>
+              ) : (
+                <div className="flex flex-col gap-8">
+                  {packs.map(pack => {
+                     const packInsts = aggregatedInstances.filter(inst => baseCardsMap[inst.cardId]?.packId === pack.id);
+                     if (packInsts.length === 0) return null;
+                     return (
+                       <div key={pack.id} className="bg-zinc-900/20 p-4 rounded-2xl border border-zinc-800/50">
+                         <div className="flex items-center gap-3 mb-4 border-b border-zinc-800 pb-2"><h3 className="font-bold text-amber-400">{pack.name}</h3></div>
+                         <div className="dynamic-grid" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${cardWidth}px, 1fr))` }}>
+                           {packInsts.map((inst) => {
+                             const globalIdx = aggregatedInstances.findIndex(i => i.key === inst.key);
+                             const isSelected = batchSelectedInstances.includes(inst.key);
+                             return <div key={inst.key} className="aspect-[2.5/3.5] w-full"><InstanceGridCard item={inst} baseCard={baseCardsMap[inst.cardId]} playerMap={playerMap} globalTrend={gameState.globalTrend} objectFit={objectFit} isSelectionMode={isBatchSelling} isSelected={isSelected} onSelect={() => toggleBatchSelect(inst.key)} onClick={() => setSelectedInstanceIndex(globalIdx)} /></div>
+                           })}
+                         </div>
+                       </div>
+                     )
+                  })}
+                </div>
+              )}
+              
+              {/* Batch Sell Floating Bar */}
+              {isBatchSelling && batchSelectedInstances.length > 0 && (() => {
+                  let totalBaseValue = 0;
+                  batchSelectedInstances.forEach(key => {
+                      const ag = aggregatedInstances.find(a => a.key === key);
+                      if(ag) {
+                          const pScore = playerMap[baseCardsMap[ag.cardId]?.playerId]?.score || 10;
+                          const val = calculateValue(ag.rarity, ag.gradeObj, pScore, 1.0);
+                          totalBaseValue += (val * ag.count);
+                      }
+                  });
+                  return (
+                      <div className="fixed bottom-0 left-0 w-full bg-zinc-950/95 backdrop-blur-md border-t border-zinc-700 p-4 pb-safe z-50 flex flex-col sm:flex-row justify-between items-center shadow-2xl">
+                          <div className="mb-4 sm:mb-0">
+                              <span className="text-zinc-300 mr-4 font-bold">已选 {batchSelectedInstances.length} 种</span>
+                              <span className="text-zinc-500 text-xs">基准总市价: ￥{totalBaseValue}</span>
+                          </div>
+                          <div className="flex gap-2 w-full sm:w-auto">
+                              <Button variant="danger" className="flex-1 sm:flex-none text-xs bg-zinc-800 border-zinc-700 hover:text-white" onClick={() => handleConfirmBatchSell('cardsmine')}>
+                                  批量卖给 CardsMine (￥{Math.floor(totalBaseValue * 0.6)})
+                              </Button>
+                              <Button variant="danger" className="flex-1 sm:flex-none text-xs bg-zinc-800 border-zinc-700 hover:text-white" onClick={() => handleConfirmBatchSell('pinhow')}>
+                                  批量卖给 PinHow (￥{Math.floor(totalBaseValue * 0.4)})
+                              </Button>
+                          </div>
+                      </div>
+                  );
+              })()}
+            </main>
+          )}
+
+          {selectedInstanceIndex !== null && viewState === 'collection' && !isBatchSelling && (() => {
+              const safeIndex = selectedInstanceIndex >= aggregatedInstances.length ? Math.max(0, aggregatedInstances.length - 1) : selectedInstanceIndex;
+              const item = aggregatedInstances[safeIndex];
+              const baseCard = baseCardsMap[item?.cardId];
+              const player = playerMap[baseCard?.playerId] || { score: 10, name: '未知' };
+              if(!item || !baseCard) return null;
+              
+              return (
+                <InstanceDetailModal 
+                   cards={cards}
+                   aggregatedInstances={aggregatedInstances} baseCardsMap={baseCardsMap} playerMap={playerMap} initialIndex={selectedInstanceIndex} objectFit={objectFit} 
+                   onClose={() => setSelectedInstanceIndex(null)} 
+                   balance={gameState.balance} executeBalanceUpdate={updateBalance}
+                   onRefresh={loadData}
+                   globalTrend={gameState.globalTrend}
+                   storesConfig={gameState.stores}
+                />
+              );
+          })()}
+
+          {/* ================= GALLERY POKEDEX ================= */}
+          {viewState === 'gallery' && (
+            <main className="pt-6 px-4 pb-24 max-w-7xl mx-auto">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-6">
+                <div>
+                  <h2 className="text-xl font-bold text-white mb-1">全球图鉴大厅</h2>
+                  <p className="text-xs text-amber-500 bg-amber-900/20 px-2 py-0.5 rounded border border-amber-900/50 inline-block">已点亮 {cards.filter(c=>c.unlockedCount>0).length}/{cards.length}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ZoomOut size={16} className="text-zinc-500" />
+                  <input type="range" min="100" max="250" value={cardWidth} onChange={(e) => setCardWidth(Number(e.target.value))} className="w-24 h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-amber-500"/>
+                  <ZoomIn size={16} className="text-zinc-500" />
+                </div>
+              </div>
+
+              {cards.length === 0 ? <p className="text-center text-zinc-500 mt-20">前往工作台建立您的图鉴</p> : (
+                <div className="flex flex-col gap-8">
+                  {packs.map(pack => {
+                     const pCards = cards.filter(c => c.packId === pack.id); if (pCards.length === 0) return null;
+                     return (
+                       <div key={pack.id} className="bg-zinc-900/20 p-4 sm:p-6 rounded-2xl border border-zinc-800/50">
+                         <div className="flex items-center gap-3 mb-4 border-b border-zinc-800 pb-2"><h3 className="font-bold text-amber-400">{pack.name}</h3></div>
+                         <div className="dynamic-grid" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${cardWidth}px, 1fr))` }}>
+                           {pCards.map((card) => {
+                             const globalIdx = cards.findIndex(c => c.id === card.id);
+                             return <div key={card.id} className="aspect-[2.5/3.5] w-full"><GalleryCard card={card} objectFit={objectFit} packMap={packMap} onClick={() => setSelectedCardIndex(globalIdx)} /></div>
+                           })}
+                         </div>
+                       </div>
+                     )
+                  })}
+                </div>
+              )}
+            </main>
+          )}
+
+          {selectedCardIndex !== null && viewState === 'gallery' && (
+            <PokedexDetailModal 
+               cards={cards} 
+               initialIndex={selectedCardIndex} 
+               objectFit={objectFit} 
+               onClose={() => setSelectedCardIndex(null)} 
+               onDiscard={async (id) => {
+                   await lockCardLocally(id); loadData();
+               }} 
+            />
+          )}
+
+          {/* ================= WORKSHOP ================= */}
+          {viewState === 'workshop' && (
+            <main className="pt-6 px-4 pb-24 max-w-4xl mx-auto flex flex-col gap-6">
+              
+              {/* Custom Appearance */}
+              <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
+                <h3 className="font-bold text-amber-400 flex items-center gap-2 text-lg mb-4"><ImageIcon size={20} /> 平台基础设置</h3>
+                
+                <h4 className="text-sm font-bold text-white mb-2">卡店招牌自定义</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-2">
+                    {Object.values(gameState.stores).map(s => (
+                        <div key={s.id} className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col gap-2 items-center text-center">
+                            {s.coverUrl ? <img src={s.coverUrl} className="w-full h-16 object-cover rounded" /> : <div className="w-full h-16 bg-zinc-900 rounded flex items-center justify-center text-zinc-600 text-xs">无招牌</div>}
+                            <span className="text-xs font-bold text-zinc-300">{s.name}</span>
+                            <label className="text-[10px] bg-zinc-800 hover:bg-zinc-700 text-white px-2 py-1 rounded cursor-pointer w-full transition-colors">
+                                更换图片 <input type="file" accept="image/*" className="hidden" onChange={e => handleUpdateConfigImage('store', s.id, e.target.files[0])} />
+                            </label>
+                        </div>
+                    ))}
+                </div>
+                <p className="text-[10px] text-zinc-500 text-center w-full mt-2 border-t border-zinc-800 pt-2">注：各系列卡盒/卡包的外观以及包含的商品规格，请在下方「发售商品配置」展开相应系列进行专属设置。</p>
+              </div>
+
+              {/* Player Management */}
+              <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
+                <h3 className="font-bold text-amber-400 flex items-center gap-2 text-lg mb-4"><Users size={20} /> 角色库管理</h3>
+                <div className="flex gap-2 mb-4 bg-zinc-950 p-2 rounded-xl border border-zinc-800">
+                    <input type="text" value={newPlayerName} onChange={e=>setNewPlayerName(e.target.value)} placeholder="角色姓名" className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3 text-sm text-white outline-none" />
+                    <select value={newPlayerTier} onChange={e=>setNewPlayerTier(Number(e.target.value))} className="bg-zinc-900 border border-zinc-700 rounded px-2 text-sm text-zinc-300 outline-none">
+                        {Object.keys(TIER_MAP).map(k => <option key={k} value={k}>{TIER_MAP[k].label}</option>)}
+                    </select>
+                    <Button onClick={handleAddPlayer} className="px-4 text-xs">添加</Button>
+                </div>
+                <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto hide-scrollbar">
+                    {players.map(p => {
+                        const tierInfo = getTierInfo(p.score);
+                        return (
+                          <div key={p.id} className="bg-zinc-950 border border-zinc-800 rounded px-2 py-1 flex items-center gap-2 text-xs">
+                             <span className="text-white font-bold">{p.name}</span>
+                             <span className={`${tierInfo.color} font-bold`}>[{tierInfo.label}]</span>
+                             <span className="text-zinc-500">{p.score}分</span>
+                             <button onClick={()=>handleDeletePlayer(p.id)} className="text-zinc-600 hover:text-red-400 ml-1"><X size={12}/></button>
+                          </div>
+                        )
+                    })}
+                </div>
+              </div>
+
+              {/* Pack & Prob Console */}
+              <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
+                <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
+                   <h3 className="font-bold text-amber-400 flex items-center gap-2 text-lg"><Box size={20} /> 卡包与发售配置台</h3>
+                </div>
+                <div className="flex flex-wrap gap-2 mb-6 bg-zinc-950 p-3 rounded-xl border border-zinc-800">
+                    <span className="text-xs text-zinc-400 w-full mb-1">全局出卡权重设定 (数值越大越容易出)</span>
+                    {Object.keys(gameState.rates).map(r => (
+                        <div key={r} className="flex flex-col w-[12%] min-w-[50px]">
+                           <span className={`text-[10px] ${RARITY_MAP[r]?.color || 'text-white'} text-center`}>{RARITY_MAP[r]?.label}</span>
+                           <input type="number" value={gameState.rates[r]} onChange={(e) => saveGameState({...gameState, rates: {...gameState.rates, [r]: Number(e.target.value)}})} className="bg-zinc-900 border border-zinc-700 rounded p-1 text-xs text-center text-white outline-none" />
+                        </div>
+                    ))}
+                </div>
+                <div className="flex flex-col gap-3">
+                  <Button onClick={() => {setEditPackId('new'); setEditPackName(''); setNewPackCoverFile(null);}} className="text-xs bg-amber-600/20 text-amber-500 font-bold mb-2 w-max">+ 新建系列卡包</Button>
+                  {editPackId === 'new' && (
+                     <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex gap-2">
+                        <input type="text" value={editPackName} onChange={(e)=>setEditPackName(e.target.value)} placeholder="新卡包名称" className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3 py-1 text-sm text-white outline-none" />
+                        <Button onClick={()=>handleSavePackConfig('new')} className="px-4 text-xs h-full">保存</Button><Button variant="ghost" onClick={()=>setEditPackId(null)} className="px-4 text-xs h-full">取消</Button>
+                     </div>
+                  )}
+                  {packs.map(p => (
+                    <div key={p.id} className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col gap-2">
+                       <div className="flex justify-between items-center">
+                          <span className="font-bold text-zinc-200 text-sm">{p.name}</span>
+                          <div className="flex gap-2">
+                            <button onClick={()=>{
+                                if (editProductsPackId === p.id) { setEditProductsPackId(null); }
+                                else {
+                                    setEditProductsPackId(p.id);
+                                    setTempProducts(JSON.parse(JSON.stringify(p.products || getNewPackProducts())));
+                                    setCustomizingPackId(null); setEditPackId(null);
+                                }
+                            }} className="p-1.5 text-zinc-500 hover:text-amber-400 bg-zinc-900 rounded flex items-center gap-1 text-xs font-bold" title="配置发售商品"><Box size={14}/>配置商品</button>
+                            <button onClick={()=>{setCustomizingPackId(customizingPackId === p.id ? null : p.id); setEditPackId(null); setEditProductsPackId(null);}} className="p-1.5 text-zinc-500 hover:text-amber-400 bg-zinc-900 rounded" title="专属包装定制"><ImageIcon size={14}/></button>
+                            <button onClick={()=>{setEditPackId(p.id); setEditPackName(p.name); setCustomizingPackId(null); setEditProductsPackId(null);}} className="p-1.5 text-zinc-500 hover:text-amber-400 bg-zinc-900 rounded"><Edit2 size={14}/></button>
+                            {p.id !== 'default' && <button onClick={()=>handleDeletePackConfig(p.id)} className="p-1.5 text-zinc-500 hover:text-red-400 bg-zinc-900 rounded"><Trash2 size={14}/></button>}
+                          </div>
+                       </div>
+
+                       {/* Products Editing Mode */}
+                       {editProductsPackId === p.id && (
+                          <div className="mt-2 bg-zinc-900 border border-zinc-700 p-3 rounded-lg flex flex-col gap-3">
+                             <h4 className="text-xs font-bold text-amber-400 border-b border-zinc-800 pb-2">设定本系列的商品发售规格</h4>
+                             <div className="flex flex-col gap-2">
+                                {tempProducts.map((prod, idx) => (
+                                   <div key={prod.id} className="flex flex-wrap gap-2 items-center bg-zinc-950 p-2 rounded border border-zinc-800">
+                                      <span className="text-[10px] text-zinc-500 w-full mb-1 border-b border-zinc-800 pb-1 font-bold">规格 {idx+1}</span>
+                                      <input type="text" value={prod.name} onChange={(e) => {const n=[...tempProducts]; n[idx].name=e.target.value; setTempProducts(n)}} className="flex-1 min-w-[80px] bg-zinc-900 border border-zinc-700 text-[10px] text-white p-1 rounded" placeholder="商品名" />
+                                      <input type="number" value={prod.cost} onChange={(e) => {const n=[...tempProducts]; n[idx].cost=Number(e.target.value); setTempProducts(n)}} className="w-16 bg-zinc-900 border border-zinc-700 text-[10px] text-emerald-400 p-1 rounded font-bold" placeholder="售价" title="售价" />
+                                      <div className="flex items-center gap-1 w-24">
+                                          <input type="number" value={prod.packs} onChange={(e) => {const n=[...tempProducts]; n[idx].packs=Number(e.target.value); setTempProducts(n)}} className="w-10 bg-zinc-900 border border-zinc-700 text-[10px] text-white p-1 rounded" placeholder="包数" title="一盒含几包" />
+                                          <span className="text-[10px] text-zinc-500">包</span>
+                                      </div>
+                                      <div className="flex items-center gap-1 w-24">
+                                          <input type="number" value={prod.cardsPerPack} onChange={(e) => {const n=[...tempProducts]; n[idx].cardsPerPack=Number(e.target.value); setTempProducts(n)}} className="w-10 bg-zinc-900 border border-zinc-700 text-[10px] text-white p-1 rounded" placeholder="张数" title="一包含几张" />
+                                          <span className="text-[10px] text-zinc-500">张</span>
+                                      </div>
+                                      <select value={prod.guarantee} onChange={(e) => {const n=[...tempProducts]; n[idx].guarantee=e.target.value; setTempProducts(n)}} className="flex-1 min-w-[80px] bg-zinc-900 border border-zinc-700 text-[10px] text-amber-400 p-1 rounded outline-none">
+                                         <option value="none">无保底</option>
+                                         {Object.keys(RARITY_MAP).map(r => <option key={r} value={r}>保底1张 {RARITY_MAP[r].label}</option>)}
+                                      </select>
+                                   </div>
+                                ))}
+                             </div>
+                             <div className="flex justify-end gap-2 mt-2">
+                                <Button variant="ghost" onClick={()=>setEditProductsPackId(null)} className="text-xs px-3 py-1.5 h-auto">取消</Button>
+                                <Button onClick={()=>handleSaveProductsConfig(p.id)} className="text-xs px-3 py-1.5 h-auto">保存规格</Button>
+                             </div>
+                          </div>
+                       )}
+                       
+                       {/* Series Specific Packaging Customization */}
+                       {customizingPackId === p.id && (
+                          <div className="mt-2 bg-zinc-900 border border-zinc-700 p-3 rounded-lg flex flex-col gap-3">
+                             <h4 className="text-xs font-bold text-amber-400 border-b border-zinc-800 pb-2">专属包装定制</h4>
+                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                {(p.products || getNewPackProducts()).map(prod => (
+                                  <label key={prod.id} className="flex flex-col items-center gap-1 cursor-pointer bg-zinc-950 p-2 rounded hover:bg-zinc-800 transition">
+                                     <span className="text-[10px] text-zinc-400">{prod.name} 包装</span>
+                                     {p.boxCovers?.[prod.typeId] ? <img src={p.boxCovers[prod.typeId]} className="h-8 object-contain"/> : <Box size={16}/>}
+                                     <input type="file" className="hidden" onChange={e => handleUpdatePackCover(p.id, prod.typeId, e.target.files[0])} />
+                                  </label>
+                                ))}
+                             </div>
+                             <Button variant="ghost" onClick={()=>setCustomizingPackId(null)} className="text-xs self-end px-2 py-1 mt-1 h-auto">收起</Button>
+                          </div>
+                       )}
+
+                       {/* Name Editing Mode */}
+                       {editPackId === p.id && (
+                          <div className="flex gap-2 w-full mt-2">
+                             <input type="text" value={editPackName} onChange={(e)=>setEditPackName(e.target.value)} placeholder="卡包名称" className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3 py-1 text-sm text-white outline-none" />
+                             <Button onClick={()=>handleSavePackConfig(p.id)} className="px-4 text-xs h-full">保存名字</Button>
+                             <Button variant="ghost" onClick={()=>setEditPackId(null)} className="px-4 text-xs h-full">取消</Button>
+                          </div>
+                       )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
+                <div className="flex flex-col sm:flex-row items-center justify-between border-b border-zinc-800 pb-3 mb-4 gap-4">
+                  <div>
+                    <h3 className="font-bold text-amber-400 flex items-center gap-2 text-lg"><Layers size={20} /> 图鉴定向录入区</h3>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <select value={selectedTargetPack} onChange={(e) => setSelectedTargetPack(e.target.value)} className="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-amber-400 font-bold outline-none flex-1">
+                      {packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                    <label className="relative font-bold py-2 px-4 rounded-lg bg-amber-600 text-zinc-950 hover:bg-amber-500 cursor-pointer flex items-center gap-2 text-sm whitespace-nowrap shadow-lg">
+                       <input type="file" accept="image/*" multiple className="hidden" onChange={handleMassFilesSelect} /> <Plus size={16} /> 批量多选
+                    </label>
+                    <Button variant="secondary" onClick={handleAddEmptySlot} className="text-sm px-4 py-2 border-zinc-700 text-zinc-300 hover:text-white">+ 添加空卡位</Button>
+                  </div>
+                </div>
+
+                {stagedPairs.length > 0 ? (
+                  <>
+                    <div className="flex justify-between items-center mb-2 px-1">
+                       <span className="text-xs text-zinc-400">已选 {stagedPairs.length} 张</span>
+                       <button onClick={clearStaging} className="text-xs text-red-500 hover:text-red-400 border border-red-900/50 bg-red-900/20 px-2 py-1 rounded">一键清空并释放内存</button>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[50vh] overflow-y-auto p-2 bg-zinc-950/50 rounded-xl border border-zinc-800 mb-4 hide-scrollbar">
+                      {stagedPairs.map((pair, idx) => (
+                        <div key={pair.id} className="flex flex-col bg-zinc-900 border border-zinc-700 rounded-xl p-2.5 shadow-lg w-full">
+                          <div className="flex justify-between items-center mb-2"><span className="text-[10px] font-bold text-zinc-400">待存 {idx+1}</span><button onClick={() => removePair(pair.id)} className="text-zinc-600 hover:text-red-400"><X size={12}/></button></div>
+                          
+                          <div className="flex gap-2 h-20 mb-2">
+                            <label className="flex-1 bg-zinc-950 rounded flex justify-center overflow-hidden border border-zinc-800 relative cursor-pointer hover:border-amber-500">
+                               {pair.frontPreview ? <img src={pair.frontPreview} className="w-full h-full object-cover" /> : <div className="text-[10px] text-zinc-600 flex flex-col items-center justify-center h-full w-full"><Plus size={12}/>正面</div>}
+                               {pair.frontPreview && <div className="absolute bottom-0 w-full bg-black/70 text-[10px] text-center text-zinc-300 py-0.5">换图</div>}
+                               <input type="file" accept="image/*" className="hidden" onChange={(e) => handleChangeSlot(pair.id, 'front', e.target.files[0])} />
+                            </label>
+                            <label className="flex-1 bg-zinc-950 rounded flex justify-center overflow-hidden border border-zinc-800 relative cursor-pointer hover:border-amber-500">
+                               {pair.backPreview ? <img src={pair.backPreview} className="w-full h-full object-cover" /> : <div className="text-[10px] text-zinc-600 flex flex-col items-center justify-center h-full w-full"><Plus size={12}/>背面</div>}
+                               {pair.backPreview && <div className="absolute bottom-0 w-full bg-black/70 text-[10px] text-center text-zinc-300 py-0.5">换图</div>}
+                               <input type="file" accept="image/*" className="hidden" onChange={(e) => handleChangeSlot(pair.id, 'back', e.target.files[0])} />
+                            </label>
+                          </div>
+                          
+                          <select value={pair.playerId} onChange={(e) => updatePairField(pair.id, 'playerId', e.target.value)} className="w-full bg-zinc-950 rounded border border-zinc-800 outline-none text-[10px] text-zinc-300 px-1 py-1 mb-1 truncate">
+                             {players.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                          </select>
+
+                          <div className="flex gap-1 mt-auto">
+                              <button onClick={() => swapPairPositions(pair.id)} className="flex-1 py-1 bg-zinc-800 hover:bg-zinc-700 rounded text-[10px] text-zinc-300">互换</button>
+                              <select value={pair.rarity} onChange={(e) => updatePairField(pair.id, 'rarity', e.target.value)} className={`flex-1 bg-zinc-950 rounded border border-zinc-800 outline-none text-[10px] font-black text-center px-1 py-1 ${RARITY_MAP[pair.rarity]?.color || 'text-white'}`}>
+                                {Object.keys(RARITY_MAP).map(r => <option key={r} value={r}>{RARITY_MAP[r].label}</option>)}
+                              </select>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex justify-end gap-3 items-center">
+                      <Button onClick={handleBulkUpload} disabled={isProcessing} className="w-full sm:w-auto min-w-[120px] text-sm">{isProcessing ? `存入中 ${uploadProgress}%` : `确定入库`}</Button>
+                    </div>
+                  </>
+                ) : (<div className="text-center py-10 text-zinc-600 bg-zinc-950/50 rounded-xl border border-zinc-800 border-dashed"><ImageIcon size={32} className="mx-auto mb-2 opacity-50" /><p className="text-sm">点击上方按钮批量选择，或添加空卡位手动上传</p></div>)}
+              </div>
+              
+              {/* Blueprint Management */}
+              <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 shadow-lg">
+                <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
+                   <h3 className="font-bold text-amber-400 flex items-center gap-2 text-lg"><Layers size={20} /> 已录入图鉴管理</h3>
+                   <p className="text-xs text-zinc-500">点击 ✖ 可永久删除卡片数据</p>
+                </div>
+                
+                {cards.length === 0 ? <p className="text-sm text-zinc-500 text-center py-4">暂无图鉴数据</p> : (
+                  <div className="flex flex-col gap-6">
+                    {packs.map(pack => {
+                       const pCards = cards.filter(c => c.packId === pack.id);
+                       if (pCards.length === 0) return null;
+                       return (
+                         <div key={pack.id} className="bg-zinc-950 p-4 rounded-xl border border-zinc-800">
+                           <h4 className="font-bold text-white mb-3 text-sm">{pack.name} ({pCards.length})</h4>
+                           <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-4 max-h-[400px] overflow-y-auto p-2 hide-scrollbar">
+                             {pCards.map(c => {
+                               const rInfo = RARITY_MAP[c.rarity] || RARITY_MAP['normal'];
+                               return (
+                                 <div key={c.id} className="relative w-full aspect-[2.5/3.5] rounded-lg border-2" style={{borderColor: rInfo?.color ? 'transparent' : 'gray'}}>
+                                   <div className={`w-full h-full rounded-md overflow-hidden border ${rInfo?.border || 'border-zinc-700'}`}>
+                                      <img src={c.frontUrl} loading="lazy" className="w-full h-full object-cover" />
+                                   </div>
+                                   <div className={`absolute bottom-0 left-0 w-full text-center text-[10px] font-bold bg-black/80 ${rInfo?.color}`}>{rInfo?.label}</div>
+                                   <button onClick={()=>handleHardDeleteCard(c.id)} className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full p-1 shadow-lg hover:bg-red-500 transition-colors z-10"><X size={12}/></button>
+                                 </div>
+                               )
+                             })}
+                           </div>
+                         </div>
+                       )
+                    })}
+                  </div>
+                )}
+              </div>
+
+            </main>
+          )}
+
+          </div> {/* End scrollable area */}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
